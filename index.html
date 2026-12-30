@@ -181,16 +181,16 @@ function allEx(){const m=new Map();for(const [id,name,kind,areas,tip] of LIB)m.s
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 
 /* sets counted toward an exercise's main body area; miles for cardio */
-function tally(from,to){const E=allEx(),sets={},mi={};let total=0,runMin=0,strMin=0,cardMin=0;
+function tally(from,to){const E=allEx(),sets={},mi={};let total=0,runMin=0,strMin=0,cardMin=0,outd=0,tread=0;
   for(const w of S.workouts){const d=w.d.slice(0,10);if(d<from||d>to)continue;let wc=0,wn=0;
     for(const it of w.items){const e=E.get(it.ex);if(!e)continue;
-      if(e.kind==='c'){const m=it.sets.reduce((s,x)=>s+num(x.mi),0),mn=it.sets.reduce((s,x)=>s+num(x.min),0);mi[e.id]=(mi[e.id]||0)+m;wc+=mn;if(e.id==='run')runMin+=mn;else cardMin+=mn}
+      if(e.kind==='c'){const m=it.sets.reduce((s,x)=>s+num(x.mi),0),mn=it.sets.reduce((s,x)=>s+num(x.min),0);mi[e.id]=(mi[e.id]||0)+m;wc+=mn;if(e.id==='run'){runMin+=mn;if(it.where==='tread')tread+=m;else outd+=m}else cardMin+=mn}
       else{const n=it.sets.filter(x=>num(x.r)>0).length;wn+=n;sets[e.areas[0]]=(sets[e.areas[0]]||0)+n;total+=n}}
     // strength time: the workout's own minutes less any cardio in it; if no time was entered, about 3 minutes a set
     if(wn)strMin+=num(w.min)?Math.max(0,num(w.min)-wc):wn*3}
-  return{sets,mi,total,runMin,strMin,cardMin}}
+  return{sets,mi,total,runMin,strMin,cardMin,outd,tread}}
 const avg4=()=>{const ws=weekStart(today()),a={sets:{},runMi:0,runMin:0,strMin:0};for(let k=1;k<=4;k++){const s=addDays(ws,-7*k),T=tally(s,addDays(s,6));for(const x of AREAS)a.sets[x]=(a.sets[x]||0)+(T.sets[x]||0)*4.35/4;a.runMi+=(T.mi.run||0)*4.35/4;a.runMin+=T.runMin*4.35/4;a.strMin+=T.strMin*4.35/4}return a};
-function lastFor(exId,beforeId){const ws=[...S.workouts].sort((a,b)=>b.d.localeCompare(a.d));for(const w of ws){if(w.id===beforeId)continue;const it=w.items.find(i=>i.ex===exId);if(it)return{w,it}}return null}
+function lastFor(exId,beforeId){const ws=S.workouts.map((w,i)=>[w,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)||b[1]-a[1]).map(x=>x[0]);for(const w of ws){if(w.id===beforeId)continue;const it=w.items.find(i=>i.ex===exId);if(it)return{w,it}}return null}
 
 /* ---------- body map: front and back, regions by area ---------- */
 function bodySvg(side,fill){
@@ -292,7 +292,8 @@ function vWeek(){
   const fill=a=>shade(wkS(a)?(T.sets[a]||0)/wkS(a):(T.sets[a]?1:0));
   const H=m=>fmt(m/60,1),M=n=>fmt(n,1),N=n=>fmt(Math.max(0,Math.ceil(n-.01)),0);
   const time=gRow('Running',T.runMin,wk(G.runHr)*60,pace,H,'h',20)+gRow('Strength',T.strMin,wk(G.strHr)*60,pace,H,'h',15);
-  const run=gRow('Miles this week',T.mi.run||0,wk(G.runMi),pace,M,'mi',.5)+gRow('Miles this month',TM.mi.run||0,G.runMi,mp,M,'mi',1);
+  const split=X=>X.tread?`Outdoor ${M(X.outd)} · Treadmill ${M(X.tread)} mi`:'';
+  const run=gRow('Miles this week',T.mi.run||0,wk(G.runMi),pace,M,'mi',.5,split(T))+gRow('Miles this month',TM.mi.run||0,G.runMi,mp,M,'mi',1,split(TM));
   const sets=AREAS.filter(a=>a!=='Cardio'&&G.mo[a]).map(a=>gRow(a,T.sets[a]||0,wkS(a),pace,N,'sets',1,`Month: ${TM.sets[a]||0} / ${G.mo[a]}`)).join('');
   const recent=[...S.workouts].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
   const any=time||run||sets;
@@ -337,15 +338,19 @@ function vGoals(){const G=S.goals,P=S.plan,A=avg4(),last=v=>`<small>Last 4 weeks
 function vProg(){const E=allEx(),used=[...new Set(S.workouts.flatMap(w=>w.items.map(i=>i.ex)))].filter(id=>E.has(id));
   if(!used.length)return `<h2>Progress</h2><p class="note">Log a few workouts and your charts appear here.</p>`;
   if(!used.includes(V.pex))V.pex=used[0];const e=E.get(V.pex);
-  const pts=S.workouts.filter(w=>w.items.some(i=>i.ex===e.id)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const it=w.items.find(i=>i.ex===e.id);
+  const rw=V.rw||'all',okW=i=>i.ex===e.id&&(e.id!=='run'||rw==='all'||(i.where||'out')===rw);
+  const pts=S.workouts.filter(w=>w.items.some(okW)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const it=w.items.find(okW);
     const v=e.kind==='w'?Math.max(...it.sets.map(s=>num(s.w))):e.kind==='b'?Math.max(...it.sets.map(s=>num(s.r))):it.sets.reduce((s,x)=>s+num(x.mi),0);
     const vol=e.kind==='w'?it.sets.reduce((s,x)=>s+num(x.w)*num(x.r),0):e.kind==='b'?it.sets.reduce((s,x)=>s+num(x.r),0):v;return{d:w.d.slice(0,10),v,vol}});
-  const hrPts=e.kind!=='c'?[]:S.workouts.filter(w=>w.items.some(i=>i.ex===e.id&&hrDrop(i.hr)!=null)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const h=w.items.find(i=>i.ex===e.id&&hrDrop(i.hr)!=null).hr;return{d:w.d.slice(0,10),v:hrDrop(h),max:num(h.max)}});
+  const hrPts=e.kind!=='c'?[]:S.workouts.filter(w=>w.items.some(i=>okW(i)&&hrDrop(i.hr)!=null)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const h=w.items.find(i=>okW(i)&&hrDrop(i.hr)!=null).hr;return{d:w.d.slice(0,10),v:hrDrop(h),max:num(h.max)}});
+  const pick=`<label class="note" for="pex" style="display:block;margin-top:8px">Exercise</label><select id="pex">${used.map(id=>`<option value="${esc(id)}" ${id===e.id?'selected':''}>${esc(E.get(id).name)}</option>`).join('')}</select>`
+   +(e.id==='run'?`<div class="chips">${[['all','All runs'],['out','Outdoor'],['tread','Treadmill']].map(([v,l])=>`<button type="button" class="chip ${rw===v?'on':''}" data-act="rw" data-w="${v}">${l}</button>`).join('')}</div>`:'');
+  if(!pts.length)return `<h2>Progress</h2>${pick}<p class="note">No ${rw==='tread'?'treadmill':'outdoor'} runs logged yet.</p>`;
   const unit=e.kind==='w'?'lb':e.kind==='b'?'reps':'mi',best=Math.max(...pts.map(p=>p.v)),last=pts.at(-1),first=pts[0];
   const wkRows=[];const ws=weekStart(today());for(let k=7;k>=0;k--){const s=addDays(ws,-7*k);wkRows.push({s,T:tally(s,addDays(s,6))})}
   const mx=Math.max(1,...wkRows.map(r=>r.T.total));
   return `<h2>Progress</h2>
-  <label class="note" for="pex" style="display:block;margin-top:8px">Exercise</label><select id="pex">${used.map(id=>`<option value="${esc(id)}" ${id===e.id?'selected':''}>${esc(E.get(id).name)}</option>`).join('')}</select>
+  ${pick}
   <div class="kpis"><div><span>Best</span><b>${fmt(best)} ${unit}</b></div><div><span>Last time</span><b>${fmt(last.v)} ${unit}</b></div><div><span>Since first</span><b class="${last.v-first.v>=0?'pos':'neg'}">${last.v-first.v>=0?'+':''}${fmt(last.v-first.v)} ${unit}</b></div></div>
   <div class="card"><h3 style="margin-bottom:4px">${e.kind==='w'?'Heaviest set':e.kind==='b'?'Most reps in a set':'Distance'} each time</h3><svg class="chart" id="pchart" data-unit="${unit}" data-src="pdata" aria-label="Progress chart"></svg></div>
   ${e.kind==='c'&&hrPts.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:4px">Heart rate recovery each time</h3><p class="note" style="margin:0">How far your heart rate drops in the 2 minutes after you stop, in beats per minute. Higher is better.</p><svg class="chart" id="hchart" data-unit="bpm" data-src="hdata" aria-label="Heart rate recovery chart"></svg>
@@ -371,9 +376,9 @@ function vWork(){const D=S.draft,E=allEx();
   <div class="gr" style="border:0;padding:4px 0"><span><b>Workout time, minutes</b><small>For the whole session. Runs also count their own minutes.</small></span><input id="w-min" inputmode="numeric" value="${esc(D.min??'')}" placeholder="${D.started&&!D.id?'about '+Math.max(1,Math.round((Date.now()-D.started)/6e4)):'e.g. 45'}" aria-label="Workout time in minutes"></div>
   ${D.items.map((it,k)=>{const e=E.get(it.ex);if(!e)return '';const prev=lastFor(e.id,D.id);
    return `<div class="wblk" data-k="${k}"><h3><span>${esc(e.name)}</span><button type="button" class="btn sm" data-act="rmex" data-k="${k}" aria-label="Remove ${esc(e.name)}">Remove</button></h3>
-   ${prev?`<p class="prev">Last time (${esc(fShort(prev.w.d))}): ${esc(prev.it.sets.map(s=>setText(e,s)).join(', ')+hrText(prev.it))}</p>`:''}
+   ${prev?`<p class="prev">Last time (${esc(fShort(prev.w.d))}): ${esc(runText(prev.it)+prev.it.sets.map(s=>setText(e,s)).join(', ')+hrText(prev.it))}</p>`:''}
    ${it.sets.map((s,j)=>setRow(e,k,j,s)).join('')}
-   ${e.kind==='c'?hrBox(it,k):''}
+   ${e.id==='run'?whereBox(it,k,prev):''}${e.kind==='c'?hrBox(it,k):''}
    <div class="row"><button type="button" class="btn sm" data-act="addset" data-k="${k}">+ Set</button>${prev?`<button type="button" class="btn sm" data-act="same" data-k="${k}">Same as last time</button>`:''}</div></div>`}).join('')}
   <button class="btn" data-act="pick" style="width:100%;margin:6px 0">+ Add exercise</button>${D.items.length>1?'<button class="btn sm" data-act="saveroutine" style="margin-bottom:6px">Save these exercises as a routine</button>':''}
   <div class="row" style="margin-top:8px">${D.id?'<button class="btn dang" data-act="delwo">Delete workout</button>':''}<button class="btn" data-act="cancelwo" style="margin-left:auto">${D.id?'Cancel':'Discard'}</button><button class="btn pri" data-act="savewo">Save workout</button></div>`}
@@ -383,6 +388,11 @@ const KM=1.609344,r2=v=>Math.round(v*100)/100;
 const hrDrop=h=>h&&num(h.max)&&num(h.after)?num(h.max)-num(h.after):null;
 const dropText=d=>d==null?'Fill in both to see your recovery':`Recovery: drops ${fmt(d,0)} bpm in 2 minutes`;
 const hrText=it=>{const h=it.hr;if(!h||!num(h.max))return '';const d=hrDrop(h);return ` · max HR ${fmt(num(h.max),0)}${d!=null?`, recovers ${fmt(d,0)} bpm`:''}`};
+const whereLab=it=>it&&it.where==='tread'?'Treadmill':'Outdoor';
+const runText=it=>!it||it.ex!=='run'?'':whereLab(it)+(it.where==='tread'&&num(it.inc)?` (${fmt(num(it.inc),1)}% incline)`:'')+': ';
+function whereBox(it,k,prev){if(!it.where)it.where=prev?.it.where||'out';
+  return `<div class="chips" role="group" aria-label="Where you ran">${[['out','Outdoor'],['tread','Treadmill']].map(([v,l])=>`<button type="button" class="chip ${it.where===v?'on':''}" data-act="where" data-k="${k}" data-w="${v}">${l}</button>`).join('')}
+   ${it.where==='tread'?`<label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)">Incline<input inputmode="decimal" data-k="${k}" data-tr="inc" value="${esc(it.inc??'')}" placeholder="0" style="width:64px;min-height:36px;text-align:right" aria-label="Treadmill incline percent">%</label>`:''}</div>`}
 function hrBox(it,k){const h=it.hr||{},f=(fl,lab)=>`<div><input inputmode="numeric" data-k="${k}" data-hr="${fl}" value="${esc(h[fl]??'')}" aria-label="${lab}"><div class="unit">${lab}</div></div>`;
   return `<div class="hr"><b>Heart rate</b><div class="hrg">${f('max','max bpm')}${f('after','bpm 2 min after')}</div><small id="hrd-${k}">${dropText(hrDrop(h))}</small></div>`}
 function setRow(e,k,j,s){if(e.kind==='c'){const f=(fl,v,lab)=>`<div><input inputmode="decimal" data-k="${k}" data-j="${j}" data-f="${fl}" value="${esc(v??'')}" aria-label="Set ${j+1} ${lab}"><div class="unit">${lab}</div></div>`;
@@ -424,7 +434,7 @@ function exInfo(id){const e=allEx().get(id);if(!e)return;const hist=S.workouts.f
    <div class="maps" style="max-width:${drawOf(e)?180:260}px"><figure>${bodySvg('front',f)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',f)}<figcaption>Back</figcaption></figure></div>
    ${e.tip?`<p style="margin:0"><b>Form:</b> ${esc(e.tip)}</p>`:''}
    <a class="btn" style="display:inline-grid;place-items:center;text-decoration:none" href="${e.link?esc(e.link):'https://www.youtube.com/results?search_query='+encodeURIComponent('how to do '+e.name+' proper form')}" target="_blank" rel="noopener">${e.link?'Watch your video':'Watch how (opens YouTube)'}</a>
-   <h3>Your history</h3>${hist.map(w=>`<p style="margin:0" class="note"><b>${esc(fShort(w.d))}</b>: ${esc(w.items.find(i=>i.ex===id).sets.map(s=>setText(e,s)).join(', ')+hrText(w.items.find(i=>i.ex===id)))}</p>`).join('')||'<p class="note" style="margin:0">Not done yet.</p>'}
+   <h3>Your history</h3>${hist.map(w=>`<p style="margin:0" class="note"><b>${esc(fShort(w.d))}</b>: ${esc(runText(w.items.find(i=>i.ex===id))+w.items.find(i=>i.ex===id).sets.map(s=>setText(e,s)).join(', ')+hrText(w.items.find(i=>i.ex===id)))}</p>`).join('')||'<p class="note" style="margin:0">Not done yet.</p>'}
    <div class="acts">${e.custom?'<button class="btn dang" value="del">Delete</button>':''}<button class="btn pri" value="add">${S.draft?'Add to workout':'Start a workout with it'}</button></div>`,
    (fd,act)=>{if(act==='del'){S.custom=S.custom.filter(c=>c.id!==id);save();render();return}
      if(!S.draft)S.draft={d:today(),items:[],started:Date.now()};const prev=lastFor(id,S.draft.id);S.draft.items.push({ex:id,sets:prev?[{...prev.it.sets[0]}]:[{}]});save();V.v='work';render()},
@@ -499,6 +509,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   else if(a==='addset'){const it=S.draft.items[k],last=it.sets.at(-1)||{};it.sets.push({...last});save();render()}
   else if(a==='rmset'){S.draft.items[k].sets.splice(j,1);if(!S.draft.items[k].sets.length)S.draft.items[k].sets.push({});save();render()}
   else if(a==='rmex'){S.draft.items.splice(k,1);save();render()}
+  else if(a==='where'){const it=S.draft.items[k];if(it){it.where=el.dataset.w;save();render()}}
+  else if(a==='rw'){V.rw=el.dataset.w;render()}
   else if(a==='same'){const it=S.draft.items[k],p=lastFor(it.ex,S.draft.id);if(p){it.sets=p.it.sets.map(s=>({...s}));save();render();toast('Filled in from '+fShort(p.w.d))}}
   else if(a==='savewo')saveWork();
   else if(a==='cancelwo'){S.draft=null;save();V.v='week';render()}
@@ -531,6 +543,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='exq'){V.q=t.va
     save()}}
   if(t.id==='w-d'&&S.draft){S.draft.d=t.value||today();save()}
   if(t.id==='w-min'&&S.draft){S.draft.min=t.value;save()}
+  if(t.dataset.tr&&S.draft){const it=S.draft.items[+t.dataset.k];if(it){it.inc=t.value;save()}}
   if(t.dataset.hr&&S.draft){const it=S.draft.items[+t.dataset.k];if(it){it.hr={...(it.hr||{}),[t.dataset.hr]:t.value};const o=$('#hrd-'+t.dataset.k);if(o)o.textContent=dropText(hrDrop(it.hr));save()}}});
 document.addEventListener('change',e=>{if(e.target.id==='pex'){V.pex=e.target.value;render()}});
 
