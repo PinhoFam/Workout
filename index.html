@@ -90,6 +90,8 @@ nav.tabs button.on{color:var(--pri)}
 .set.c3{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px}
 .set label{font-size:13px;color:var(--mute)}.set .x{min-height:36px;border:0;background:none;color:var(--mute);font-size:20px}
 .set input{text-align:right}
+.hr{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--card)}.hr small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.hrg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}.hrg input{text-align:right}
 .unit{font-size:12px;color:var(--mute);text-align:center;margin-top:-4px}
 .prev{font-size:13px;color:var(--mute);margin:2px 0 6px}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:88vh;background:var(--bg);color:var(--ink)}
@@ -338,23 +340,27 @@ function vProg(){const E=allEx(),used=[...new Set(S.workouts.flatMap(w=>w.items.
   const pts=S.workouts.filter(w=>w.items.some(i=>i.ex===e.id)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const it=w.items.find(i=>i.ex===e.id);
     const v=e.kind==='w'?Math.max(...it.sets.map(s=>num(s.w))):e.kind==='b'?Math.max(...it.sets.map(s=>num(s.r))):it.sets.reduce((s,x)=>s+num(x.mi),0);
     const vol=e.kind==='w'?it.sets.reduce((s,x)=>s+num(x.w)*num(x.r),0):e.kind==='b'?it.sets.reduce((s,x)=>s+num(x.r),0):v;return{d:w.d.slice(0,10),v,vol}});
+  const hrPts=e.kind!=='c'?[]:S.workouts.filter(w=>w.items.some(i=>i.ex===e.id&&hrDrop(i.hr)!=null)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const h=w.items.find(i=>i.ex===e.id&&hrDrop(i.hr)!=null).hr;return{d:w.d.slice(0,10),v:hrDrop(h),max:num(h.max)}});
   const unit=e.kind==='w'?'lb':e.kind==='b'?'reps':'mi',best=Math.max(...pts.map(p=>p.v)),last=pts.at(-1),first=pts[0];
   const wkRows=[];const ws=weekStart(today());for(let k=7;k>=0;k--){const s=addDays(ws,-7*k);wkRows.push({s,T:tally(s,addDays(s,6))})}
   const mx=Math.max(1,...wkRows.map(r=>r.T.total));
   return `<h2>Progress</h2>
   <label class="note" for="pex" style="display:block;margin-top:8px">Exercise</label><select id="pex">${used.map(id=>`<option value="${esc(id)}" ${id===e.id?'selected':''}>${esc(E.get(id).name)}</option>`).join('')}</select>
   <div class="kpis"><div><span>Best</span><b>${fmt(best)} ${unit}</b></div><div><span>Last time</span><b>${fmt(last.v)} ${unit}</b></div><div><span>Since first</span><b class="${last.v-first.v>=0?'pos':'neg'}">${last.v-first.v>=0?'+':''}${fmt(last.v-first.v)} ${unit}</b></div></div>
-  <div class="card"><h3 style="margin-bottom:4px">${e.kind==='w'?'Heaviest set':e.kind==='b'?'Most reps in a set':'Distance'} each time</h3><svg class="chart" id="pchart" data-unit="${unit}" aria-label="Progress chart"></svg></div>
+  <div class="card"><h3 style="margin-bottom:4px">${e.kind==='w'?'Heaviest set':e.kind==='b'?'Most reps in a set':'Distance'} each time</h3><svg class="chart" id="pchart" data-unit="${unit}" data-src="pdata" aria-label="Progress chart"></svg></div>
+  ${e.kind==='c'&&hrPts.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:4px">Heart rate recovery each time</h3><p class="note" style="margin:0">How far your heart rate drops in the 2 minutes after you stop, in beats per minute. Higher is better.</p><svg class="chart" id="hchart" data-unit="bpm" data-src="hdata" aria-label="Heart rate recovery chart"></svg>
+   <div class="kpis" style="margin-bottom:0"><div><span>Best drop</span><b>${fmt(Math.max(...hrPts.map(p=>p.v)),0)}</b></div><div><span>Last drop</span><b>${fmt(hrPts.at(-1).v,0)}</b></div><div><span>Last max</span><b>${fmt(hrPts.at(-1).max,0)}</b></div></div></div>`:''}
   <h3 style="margin:16px 0 6px">Sets and hours per week, last 8 weeks</h3>
   <div class="card">${wkRows.map(r=>`<div class="goal" style="grid-template-columns:62px minmax(0,1fr) auto;align-items:center;padding:6px 0"><small style="grid-column:auto">${fShort(r.s)}</small><div class="bar" style="grid-column:auto"><i style="width:${r.T.total/mx*100}%;background:var(--pri)"></i></div><b style="text-align:right;white-space:nowrap">${r.T.total} · ${fmt((r.T.runMin+r.T.strMin)/60,1)} h</b></div>`).join('')}</div>`
-  +`<script type="application/json" id="pdata">${JSON.stringify(pts).replace(/</g,'\\u003c')}<\/script>`}
-function drawChart(){const svg=$('#pchart'),dat=$('#pdata');if(!svg||!dat)return;const pts=JSON.parse(dat.textContent),W=svg.clientWidth||320,H=220,l=40,r=12,t=14,b=26,unit=svg.dataset.unit;
+  +`<script type="application/json" id="pdata">${JSON.stringify(pts).replace(/</g,'\\u003c')}<\/script><script type="application/json" id="hdata">${JSON.stringify(hrPts).replace(/</g,'\\u003c')}<\/script>`}
+function drawChart(){document.querySelectorAll('svg.chart[data-src]').forEach(drawOne)}
+function drawOne(svg){const dat=document.getElementById(svg.dataset.src);if(!dat)return;const pts=JSON.parse(dat.textContent),W=svg.clientWidth||320,H=220,l=40,r=12,t=14,b=26,unit=svg.dataset.unit;
   if(!pts.length){svg.innerHTML='';return}
   const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),span=(hi-lo)||Math.max(1,hi*.2),y0=Math.max(0,lo-span*.2),y1=hi+span*.2;
   const X=i=>pts.length===1?(l+W-r)/2:l+i*(W-l-r)/(pts.length-1),Y=v=>t+(y1-v)/(y1-y0)*(H-t-b);
-  const ticks=[y0,(y0+y1)/2,y1];
+  const ticks=[y0,(y0+y1)/2,y1],dp=(y1-y0)<6?1:0;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.innerHTML=ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v,0)}</text>`).join('')
+  svg.innerHTML=ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v,dp)}</text>`).join('')
    +`<polyline fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>`
    +pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="var(--bg)" stroke="var(--pri)" stroke-width="2.5"><title>${esc(fShort(p.d))}: ${fmt(p.v)} ${unit}</title></circle>`).join('')
    +[0,pts.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${pts.length===1?'middle':i?'end':'start'}" font-size="12" fill="var(--mute)">${esc(fShort(pts[i].d))}</text>`).join('')}
@@ -365,13 +371,20 @@ function vWork(){const D=S.draft,E=allEx();
   <div class="gr" style="border:0;padding:4px 0"><span><b>Workout time, minutes</b><small>For the whole session. Runs also count their own minutes.</small></span><input id="w-min" inputmode="numeric" value="${esc(D.min??'')}" placeholder="${D.started&&!D.id?'about '+Math.max(1,Math.round((Date.now()-D.started)/6e4)):'e.g. 45'}" aria-label="Workout time in minutes"></div>
   ${D.items.map((it,k)=>{const e=E.get(it.ex);if(!e)return '';const prev=lastFor(e.id,D.id);
    return `<div class="wblk" data-k="${k}"><h3><span>${esc(e.name)}</span><button type="button" class="btn sm" data-act="rmex" data-k="${k}" aria-label="Remove ${esc(e.name)}">Remove</button></h3>
-   ${prev?`<p class="prev">Last time (${esc(fShort(prev.w.d))}): ${esc(prev.it.sets.map(s=>setText(e,s)).join(', '))}</p>`:''}
+   ${prev?`<p class="prev">Last time (${esc(fShort(prev.w.d))}): ${esc(prev.it.sets.map(s=>setText(e,s)).join(', ')+hrText(prev.it))}</p>`:''}
    ${it.sets.map((s,j)=>setRow(e,k,j,s)).join('')}
+   ${e.kind==='c'?hrBox(it,k):''}
    <div class="row"><button type="button" class="btn sm" data-act="addset" data-k="${k}">+ Set</button>${prev?`<button type="button" class="btn sm" data-act="same" data-k="${k}">Same as last time</button>`:''}</div></div>`}).join('')}
   <button class="btn" data-act="pick" style="width:100%;margin:6px 0">+ Add exercise</button>${D.items.length>1?'<button class="btn sm" data-act="saveroutine" style="margin-bottom:6px">Save these exercises as a routine</button>':''}
   <div class="row" style="margin-top:8px">${D.id?'<button class="btn dang" data-act="delwo">Delete workout</button>':''}<button class="btn" data-act="cancelwo" style="margin-left:auto">${D.id?'Cancel':'Discard'}</button><button class="btn pri" data-act="savewo">Save workout</button></div>`}
 const setText=(e,s)=>e.kind==='w'?`${fmt(num(s.w))} lb × ${num(s.r)}`:e.kind==='b'?`${num(s.r)} reps`:`${fmt(num(s.mi),2)} mi (${fmt(num(s.mi)*KM,2)} km)${num(s.min)?' in '+fmt(num(s.min))+' min':''}`;
 const KM=1.609344,r2=v=>Math.round(v*100)/100;
+// heart rate: highest during the run, and what it is 2 minutes after stopping; the drop is the recovery
+const hrDrop=h=>h&&num(h.max)&&num(h.after)?num(h.max)-num(h.after):null;
+const dropText=d=>d==null?'Fill in both to see your recovery':`Recovery: drops ${fmt(d,0)} bpm in 2 minutes`;
+const hrText=it=>{const h=it.hr;if(!h||!num(h.max))return '';const d=hrDrop(h);return ` · max HR ${fmt(num(h.max),0)}${d!=null?`, recovers ${fmt(d,0)} bpm`:''}`};
+function hrBox(it,k){const h=it.hr||{},f=(fl,lab)=>`<div><input inputmode="numeric" data-k="${k}" data-hr="${fl}" value="${esc(h[fl]??'')}" aria-label="${lab}"><div class="unit">${lab}</div></div>`;
+  return `<div class="hr"><b>Heart rate</b><div class="hrg">${f('max','max bpm')}${f('after','bpm 2 min after')}</div><small id="hrd-${k}">${dropText(hrDrop(h))}</small></div>`}
 function setRow(e,k,j,s){if(e.kind==='c'){const f=(fl,v,lab)=>`<div><input inputmode="decimal" data-k="${k}" data-j="${j}" data-f="${fl}" value="${esc(v??'')}" aria-label="Set ${j+1} ${lab}"><div class="unit">${lab}</div></div>`;
   const km=s.km??(num(s.mi)?r2(num(s.mi)*KM):'');
   return `<div class="set c3"><label>Set ${j+1}</label>${f('mi',s.mi,'miles')}${f('km',km,'km')}${f('min',s.min,'minutes')}<button type="button" class="x" data-act="rmset" data-k="${k}" data-j="${j}" aria-label="Remove set ${j+1}">×</button></div>`}
@@ -391,8 +404,9 @@ function saveWork(){const D=S.draft;D.d=($('#w-d')?.value||D.d.slice(0,10));
   D.items=D.items.map(it=>({...it,sets:it.sets.filter(s=>num(s.r)||num(s.w)||num(s.mi)||num(s.min))})).filter(it=>it.sets.length);
   if(!D.items.length){toast('Add at least one set first');return}
   const el=D.started&&!D.id?Math.round((Date.now()-D.started)/6e4):0,mins=num(D.min)||(el>=5&&el<=240?el:0);
-  const w={id:D.id||uid(),d:D.d,items:D.items};if(mins)w.min=mins;S.workouts=S.workouts.filter(x=>x.id!==w.id);S.workouts.push(w);S.draft=null;save();
-  const T=tally(weekStart(w.d),addDays(weekStart(w.d),6));toast(`Workout saved · ${T.total} sets this week`);V.v='week';render()}
+  const w={id:D.id||uid(),d:D.d,items:D.items};if(mins)w.min=mins;const hadSample=S.workouts.some(x=>x.sample&&x.id!==w.id);
+  S.workouts=S.workouts.filter(x=>x.id!==w.id&&!x.sample);S.workouts.push(w);S.draft=null;save();
+  const T=tally(weekStart(w.d),addDays(weekStart(w.d),6));toast(hadSample?'Your first workout is saved. The sample workouts are cleared, so from here on everything is yours.':`Workout saved${T.total?` · ${T.total} sets this week`:''}${T.mi.run?` · ${fmt(T.mi.run)} mi run this week`:''}`);V.v='week';render()}
 
 /* ---------- dialogs ---------- */
 let dlgSubmit=null;
@@ -410,7 +424,7 @@ function exInfo(id){const e=allEx().get(id);if(!e)return;const hist=S.workouts.f
    <div class="maps" style="max-width:${drawOf(e)?180:260}px"><figure>${bodySvg('front',f)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',f)}<figcaption>Back</figcaption></figure></div>
    ${e.tip?`<p style="margin:0"><b>Form:</b> ${esc(e.tip)}</p>`:''}
    <a class="btn" style="display:inline-grid;place-items:center;text-decoration:none" href="${e.link?esc(e.link):'https://www.youtube.com/results?search_query='+encodeURIComponent('how to do '+e.name+' proper form')}" target="_blank" rel="noopener">${e.link?'Watch your video':'Watch how (opens YouTube)'}</a>
-   <h3>Your history</h3>${hist.map(w=>`<p style="margin:0" class="note"><b>${esc(fShort(w.d))}</b>: ${esc(w.items.find(i=>i.ex===id).sets.map(s=>setText(e,s)).join(', '))}</p>`).join('')||'<p class="note" style="margin:0">Not done yet.</p>'}
+   <h3>Your history</h3>${hist.map(w=>`<p style="margin:0" class="note"><b>${esc(fShort(w.d))}</b>: ${esc(w.items.find(i=>i.ex===id).sets.map(s=>setText(e,s)).join(', ')+hrText(w.items.find(i=>i.ex===id)))}</p>`).join('')||'<p class="note" style="margin:0">Not done yet.</p>'}
    <div class="acts">${e.custom?'<button class="btn dang" value="del">Delete</button>':''}<button class="btn pri" value="add">${S.draft?'Add to workout':'Start a workout with it'}</button></div>`,
    (fd,act)=>{if(act==='del'){S.custom=S.custom.filter(c=>c.id!==id);save();render();return}
      if(!S.draft)S.draft={d:today(),items:[],started:Date.now()};const prev=lastFor(id,S.draft.id);S.draft.items.push({ex:id,sets:prev?[{...prev.it.sets[0]}]:[{}]});save();V.v='work';render()},
@@ -516,7 +530,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='exq'){V.q=t.va
       const o=t.closest('.set')?.querySelector(`[data-f=${other}]`);if(o)o.value=c}
     save()}}
   if(t.id==='w-d'&&S.draft){S.draft.d=t.value||today();save()}
-  if(t.id==='w-min'&&S.draft){S.draft.min=t.value;save()}});
+  if(t.id==='w-min'&&S.draft){S.draft.min=t.value;save()}
+  if(t.dataset.hr&&S.draft){const it=S.draft.items[+t.dataset.k];if(it){it.hr={...(it.hr||{}),[t.dataset.hr]:t.value};const o=$('#hrd-'+t.dataset.k);if(o)o.textContent=dropText(hrDrop(it.hr));save()}}});
 document.addEventListener('change',e=>{if(e.target.id==='pex'){V.pex=e.target.value;render()}});
 
 /* ---------- first visit: a few sample workouts so the screens aren't empty ---------- */
