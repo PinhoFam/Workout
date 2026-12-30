@@ -74,6 +74,12 @@ nav.tabs button.on{color:var(--pri)}
 .exl{display:grid;gap:0}
 .ex{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0}
 .ex .ico{width:44px;height:44px;flex:none}.ex small{display:block;color:var(--mute);font-size:13px}
+.fig{width:100%;height:auto;display:block}.fig .b{stroke:var(--ink);stroke-width:5;stroke-linecap:round}.fig .f{stroke:var(--mute);stroke-width:5;stroke-linecap:round;opacity:.5}
+.fig .hd{fill:var(--ink)}.fig .fp{stroke:var(--mute);stroke-width:3;stroke-linecap:round;opacity:.45}.fig .fpc{fill:none;stroke:var(--mute);stroke-width:3;opacity:.45}.fig .fq{fill:var(--mute);opacity:.4}.fig .fq6{stroke:var(--mute);stroke-width:6;stroke-linecap:round;opacity:.4}
+.fig .w{fill:none;stroke:var(--pri);stroke-width:3}.fig .wf{fill:var(--pri)}.fig .wl{stroke:var(--pri);stroke-width:3;stroke-linecap:round}.fig .c{stroke:var(--pri);stroke-width:1.5;stroke-dasharray:3 2;opacity:.8}
+.figbox{background:var(--card);border-radius:14px;padding:8px;max-width:340px;margin:0 auto;width:100%}.frames{display:none;grid-template-columns:1fr 1fr;gap:8px}
+@media (prefers-reduced-motion:reduce){.figbox .anim{display:none}.frames{display:grid}}
+.ex .ico.d{background:var(--card);border-radius:10px;padding:2px}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--pri2);color:var(--pri);margin-right:4px}
 </style>
 
@@ -191,6 +197,87 @@ function bodySvg(side,fill){
   const front=r('Shoulders','<ellipse cx="34" cy="44" rx="11" ry="9"/><ellipse cx="86" cy="44" rx="11" ry="9"/>')+r('Chest','<path d="M42 38h36v24c-6 5-30 5-36 0z"/>')+r('Core','<path d="M44 66c6 4 26 4 32 0v32c-8 6-24 6-32 0z"/>')+r('Arms','<rect x="21" y="53" width="12" height="44" rx="6"/><rect x="87" y="53" width="12" height="44" rx="6"/><rect x="18" y="99" width="11" height="34" rx="5"/><rect x="91" y="99" width="11" height="34" rx="5"/>')+r('Legs','<rect x="44" y="104" width="15" height="58" rx="7"/><rect x="61" y="104" width="15" height="58" rx="7"/><rect x="45" y="166" width="13" height="44" rx="6"/><rect x="62" y="166" width="13" height="44" rx="6"/>');
   const back=r('Shoulders','<ellipse cx="34" cy="44" rx="11" ry="9"/><ellipse cx="86" cy="44" rx="11" ry="9"/>')+r('Back','<path d="M42 38h36l-2 52c-8 6-24 6-32 0z"/>')+r('Arms','<rect x="21" y="53" width="12" height="44" rx="6"/><rect x="87" y="53" width="12" height="44" rx="6"/><rect x="18" y="99" width="11" height="34" rx="5"/><rect x="91" y="99" width="11" height="34" rx="5"/>')+r('Core','<path d="M46 94c8 4 20 4 28 0v8H46z"/>')+r('Legs','<rect x="44" y="104" width="15" height="58" rx="7"/><rect x="61" y="104" width="15" height="58" rx="7"/><rect x="45" y="166" width="13" height="44" rx="6"/><rect x="62" y="166" width="13" height="44" rx="6"/>');
   return `<svg class="map" viewBox="0 0 120 214" role="img" aria-label="Body map, ${side}">${head}${neck}${side==='front'?front:back}</svg>`}
+
+/* ---------- exercise drawings: simple figures moving between a start and a finish pose ----------
+   each pose: head, shoulder, elbow, hand, hip, knee, foot [, far elbow, far hand, far knee, far foot] as x y pairs in a 120×100 box */
+const ST='60 10 60 22 60 38 60 53 60 52 60 72 60 92';
+const DRAW={
+ bench:['86 57 76 62 68 74 70 60 44 62 28 70 26 92','86 57 76 62 77 46 77 31 44 62 28 70 26 92','bench plate floor'],
+ dbpress:['86 57 76 62 68 74 70 60 44 62 28 70 26 92','86 57 76 62 77 46 77 31 44 62 28 70 26 92','bench db floor'],
+ incline:['74 33 68 42 60 54 64 40 46 64 30 68 28 92','74 33 68 42 71 27 73 12 46 64 30 68 28 92','incl db floor'],
+ pushup:['94 58 84 64 84 79 84 93 50 75 32 83 14 92','96 72 86 78 78 80 84 93 52 84 33 88 14 92','floor'],
+ fly:['60 10 60 22 42 26 26 28 60 52 54 72 52 92 78 26 94 28 66 72 68 92','60 10 60 22 50 30 57 40 60 52 54 72 52 92 70 30 63 40 66 72 68 92','cable:4,14 cable2:116,14 floor'],
+ pullup:['60 28 60 38 46 26 44 12 60 66 58 82 56 97 74 26 76 12 62 82 64 97','60 8 60 20 40 24 44 12 60 48 58 64 56 79 80 24 76 12 62 64 64 79','pullbar'],
+ chinup:['60 28 60 38 52 26 50 12 60 66 58 82 56 97 68 26 70 12 62 82 64 97','60 8 60 20 46 24 50 12 60 48 58 64 56 79 74 24 70 12 62 64 64 79','pullbar'],
+ latpd:['60 30 60 40 44 24 38 12 60 66 54 74 54 92 76 24 82 12 66 74 66 92','60 30 60 40 44 52 40 36 60 66 54 74 54 92 76 52 80 36 66 74 66 92','seat:42,67,36 barline lat floor'],
+ row:['48 30 46 40 60 44 76 46 40 70 60 62 80 68','46 30 44 40 30 46 46 50 40 70 60 62 80 68','seat:24,72,30 fplate cable:112,50 floor'],
+ dbrow:['82 46 72 48 70 63 70 77 40 52 36 72 34 92 73 57 74 66 48 66 30 66','82 46 72 48 56 42 60 56 40 52 36 72 34 92 73 57 74 66 48 66 30 66','bench2 db floor'],
+ deadlift:['78 44 70 50 70 62 69 74 44 56 62 72 56 92','62 10 60 22 60 38 60 52 58 52 58 72 56 92','bigplate floor'],
+ ohp:['60 24 60 36 70 46 70 32 60 62 60 77 60 92','60 24 60 36 62 20 62 4 60 62 60 77 60 92','plate floor'],
+ latraise:['60 10 60 22 54 38 52 52 60 52 54 72 52 92 66 38 68 52 66 72 68 92','60 10 60 22 44 24 30 24 60 52 54 72 52 92 76 24 90 24 66 72 68 92','db db2 floor'],
+ scarecrow:['60 10 60 22 78 22 78 36 60 52 54 72 52 92 52 38 52 52 66 72 68 92','60 10 60 22 78 22 78 8 60 52 54 72 52 92 52 38 52 52 66 72 68 92','cable:114,92 floor'],
+ facepull:['60 10 60 22 76 24 92 24 60 52 60 72 60 92','60 10 60 22 48 18 68 13 60 52 60 72 60 92','cable:116,20 floor'],
+ curl:['60 10 60 22 60 38 62 53 60 52 60 72 60 92','60 10 60 22 60 38 70 26 60 52 60 72 60 92','db floor'],
+ hammer:['60 10 60 22 60 38 62 53 60 52 60 72 60 92','60 10 60 22 60 38 70 26 60 52 60 72 60 92','db floor'],
+ pushdown:['60 10 60 22 62 38 74 30 60 52 60 72 60 92','60 10 60 22 62 38 64 53 60 52 60 72 60 92','cable:78,0 floor'],
+ dips:['62 10 60 22 60 37 60 52 57 50 50 66 40 72','66 25 62 36 48 42 60 52 56 64 48 80 38 84','bars'],
+ plank:['94 70 84 74 84 90 96 90 50 74 32 82 14 90','94 69 84 73 84 90 96 90 50 72 32 81 14 90','floor'],
+ crunch:['92 80 82 84 92 74 90 80 50 86 36 66 24 90','86 66 78 74 86 60 84 66 50 86 36 66 24 90','floor'],
+ bosul:['90 74 80 76 90 66 88 72 50 80 38 64 24 90','82 52 76 62 84 50 82 56 50 80 38 64 24 90','ball floor'],
+ bosur:['90 74 80 76 90 66 88 72 50 80 38 64 24 90','82 52 76 62 84 50 82 56 50 80 38 64 24 90','ball floor'],
+ chop:['60 10 60 22 76 16 88 6 60 52 54 72 52 92 78 18 90 8 66 72 68 92','60 12 60 24 46 40 36 56 60 54 54 72 52 92 48 42 38 58 66 72 68 92','cable:114,2 floor'],
+ legraise:['65 22 60 28 60 19 60 10 60 58 60 76 60 94','65 22 60 28 60 19 60 10 60 58 80 58 98 56','pullbar'],
+ squat:['60 10 60 22 52 30 58 20 58 52 60 72 58 92','68 36 64 46 56 54 62 44 42 66 66 70 56 92','plate floor'],
+ goblet:['60 10 60 22 64 36 68 30 58 52 60 72 58 92','68 36 64 46 66 58 72 52 42 66 66 70 56 92','db floor'],
+ lunge:['60 10 60 22 60 38 60 53 60 52 60 72 60 92 60 38 60 53 60 72 60 92','61 22 60 34 60 50 60 64 58 64 78 74 78 92 60 50 60 64 46 88 30 92','db floor'],
+ legpress:['16 38 22 46 30 56 38 58 40 70 52 48 72 60','16 38 22 46 30 56 38 58 40 70 62 58 82 46','recl seat:20,72,28 fplate floor'],
+ rdl:['80 50 70 52 70 64 70 76 42 50 46 70 44 92','62 10 60 22 60 38 60 52 58 52 58 72 56 92','bigplate floor'],
+ calf:[ST,'60 5 60 17 60 33 60 48 60 47 60 67 60 87','db floor'],
+ legcurl:['90 58 80 62 88 68 96 66 50 62 30 62 12 62','90 58 80 62 88 68 96 66 50 62 30 62 38 46','bench'],
+ run:['64 10 62 22 54 34 62 42 58 52 72 66 78 84 70 32 80 26 50 70 38 78','64 10 62 22 70 32 80 26 58 52 50 70 38 78 54 34 62 42 72 66 78 84','floor'],
+ walk:['62 10 61 22 56 37 58 52 60 52 68 72 72 92 66 37 70 50 54 72 48 92','62 10 61 22 66 37 70 50 60 52 54 72 48 92 56 37 58 52 68 72 72 92','floor'],
+ bike:['72 24 64 30 74 38 82 40 46 48 64 56 58 76 74 38 82 40 56 66 48 84','72 24 64 30 74 38 82 40 46 48 58 64 50 84 74 38 82 40 62 58 58 76','bike'],
+ rower:['60 42 54 50 66 58 78 60 42 76 56 60 70 76','24 38 26 48 30 62 42 58 30 76 48 74 70 76','rail cable:108,64'],
+};
+const PK=['hd','sh','el','ha','hp','kn','ft','e2','h2','k2','f2'];
+function pp(str){const n=str.split(' ').map(Number),o={};PK.forEach((k,i)=>o[k]=[n[i*2],n[i*2+1]]);if(n.length<22){o.e2=o.el;o.h2=o.ha;o.k2=o.kn;o.f2=o.ft}return o}
+const drawOf=e=>e&&(DRAW[e.id]||DRAW[e.draw]);
+const BACK=new Set(['floor','bench','bench2','incl','pullbar','bars','seat','ball','bike','rail','recl']);
+function figInner(p,props){const L=(a,b,c)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="${c}"/>`,list=props.split(' ');
+  const prop=name=>{const [n,a]=name.split(':'),v=a?a.split(',').map(Number):[],h=p.ha,h2=p.h2;switch(n){
+   case 'floor':return '<line x1="4" y1="94" x2="116" y2="94" class="fp"/>';
+   case 'bench':return '<rect x="20" y="66" width="62" height="5" rx="2" class="fq"/>'+L([26,71],[26,93],'fp')+L([76,71],[76,93],'fp');
+   case 'bench2':return '<rect x="26" y="68" width="58" height="5" rx="2" class="fq"/>'+L([32,73],[32,93],'fp')+L([78,73],[78,93],'fp');
+   case 'incl':return L([34,72],[64,46],'fq6')+L([40,74],[40,93],'fp')+L([60,56],[60,93],'fp');
+   case 'recl':return L([42,74],[14,42],'fq6');
+   case 'pullbar':return L([26,12],[94,12],'fp')+L([26,12],[26,100],'fp')+L([94,12],[94,100],'fp');
+   case 'bars':return L([34,52],[88,52],'fp')+L([40,52],[40,94],'fp')+L([82,52],[82,94],'fp');
+   case 'seat':return `<rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="5" rx="2" class="fq"/>`+L([v[0]+v[2]/2,v[1]+5],[v[0]+v[2]/2,93],'fp');
+   case 'ball':return '<path d="M42 93a16 15 0 0 1 32 0z" class="fq"/>';
+   case 'bike':return '<circle cx="28" cy="82" r="12" class="fpc"/><circle cx="94" cy="82" r="12" class="fpc"/>'+L([28,82],[46,52],'fp')+L([46,52],[84,42],'fp')+L([84,42],[94,82],'fp')+L([46,52],[54,80],'fp')+L([28,82],[54,80],'fp');
+   case 'rail':return L([12,82],[110,82],'fp')+L([100,82],[100,62],'fp');
+   case 'plate':return `<circle cx="${h[0]}" cy="${h[1]}" r="7" class="w"/>`;
+   case 'bigplate':return `<circle cx="${h[0]}" cy="${h[1]+8}" r="9" class="w"/>`;
+   case 'db':return `<rect x="${h[0]-6}" y="${h[1]-3}" width="12" height="6" rx="2" class="wf"/>`;
+   case 'db2':return `<rect x="${h2[0]-6}" y="${h2[1]-3}" width="12" height="6" rx="2" class="wf"/>`;
+   case 'cable':return L(v,h,'c');case 'cable2':return L(v,h2,'c');
+   case 'lat':return L([60,0],[(h[0]+h2[0])/2,(h[1]+h2[1])/2],'c');
+   case 'barline':return L(h,h2,'wl');
+   case 'fplate':return L([p.ft[0]+4,p.ft[1]-12],[p.ft[0]+4,p.ft[1]+10],'wl')}return ''};
+  return list.filter(x=>BACK.has(x.split(':')[0])).map(prop).join('')
+   +L(p.hp,p.k2,'f')+L(p.k2,p.f2,'f')+L(p.sh,p.e2,'f')+L(p.e2,p.h2,'f')
+   +L(p.hp,p.sh,'b')+L(p.hp,p.kn,'b')+L(p.kn,p.ft,'b')+L(p.sh,p.el,'b')+L(p.el,p.ha,'b')+`<circle cx="${p.hd[0]}" cy="${p.hd[1]}" r="6.5" class="hd"/>`
+   +list.filter(x=>!BACK.has(x.split(':')[0])).map(prop).join('')}
+function figSvg(e,which,cls='fig'){const d=drawOf(e);if(!d)return '';return `<svg class="${cls}" viewBox="0 0 120 100" aria-hidden="true">${figInner(pp(d[which||0]),d[2])}</svg>`}
+let animT=0;
+function animate(svg,d){const A=pp(d[0]),B=pp(d[1]);cancelAnimationFrame(animT);
+  const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+  const step=ts=>{if(!svg.isConnected)return;const ph=(ts%2600)/2600;
+    // hold at the start and the finish, move in between
+    const t=ph<.15?0:ph<.5?ease((ph-.15)/.35):ph<.65?1:1-ease((ph-.65)/.35);
+    const o={};for(const k of PK)o[k]=[A[k][0]+(B[k][0]-A[k][0])*t,A[k][1]+(B[k][1]-A[k][1])*t];
+    svg.innerHTML=figInner(o,d[2]);animT=requestAnimationFrame(step)};
+  animT=requestAnimationFrame(step)}
 const shade=p=>p<=0?'var(--off)':`color-mix(in srgb,var(--pri) ${Math.round(25+Math.min(1,p)*75)}%,var(--off))`;
 
 /* ---------- views ---------- */
@@ -222,7 +309,7 @@ function woRow(w){const E=allEx(),names=w.items.map(i=>E.get(i.ex)?.name).filter
   return `<button class="wo" data-act="openwo" data-id="${esc(w.id)}"><b>${esc(fDate(w.d))}</b> · ${w.items.length} exercise${w.items.length>1?'s':''}, ${sets} set${sets>1?'s':''}<small>${esc(names.slice(0,3).join(', '))}${names.length>3?'…':''}</small></button>`}
 function vLog(){const ws=[...S.workouts].sort((a,b)=>b.d.localeCompare(a.d));
   return `<div class="row" style="justify-content:space-between"><h2>Workout log</h2><button class="btn pri sm" data-act="start">${S.draft?'Continue workout':'+ Start a workout'}</button></div>${ws.map(woRow).join('')||'<p class="note">No workouts yet. Start one, or add exercises from the Exercises tab.</p>'}`}
-function exIcon(e){const f=a=>e.areas[0]===a?'var(--pri)':e.areas.includes(a)?'color-mix(in srgb,var(--pri) 45%,var(--off))':'var(--off)';return `<span class="ico">${bodySvg(e.areas[0]==='Back'?'back':'front',f)}</span>`}
+function exIcon(e){if(drawOf(e))return `<span class="ico d">${figSvg(e,0)}</span>`;const f=a=>e.areas[0]===a?'var(--pri)':e.areas.includes(a)?'color-mix(in srgb,var(--pri) 45%,var(--off))':'var(--off)';return `<span class="ico">${bodySvg(e.areas[0]==='Back'?'back':'front',f)}</span>`}
 function vEx(){const E=[...allEx().values()],q=V.q.toLowerCase();
   const L=E.filter(e=>(V.area==='All'||e.areas.includes(V.area))&&(!q||e.name.toLowerCase().includes(q))).sort((a,b)=>(V.area!=='All'?(a.areas[0]===V.area?0:1)-(b.areas[0]===V.area?0:1):0)||a.name.localeCompare(b.name));
   return `<div class="row" style="justify-content:space-between"><h2>Exercises</h2><div class="row"><button class="btn sm" data-act="fromvid">+ From a video</button><button class="btn sm" data-act="newex">+ Your own</button></div></div>
@@ -318,13 +405,17 @@ function exInfo(id){const e=allEx().get(id);if(!e)return;const hist=S.workouts.f
   const f=a=>e.areas[0]===a?'var(--pri)':e.areas.includes(a)?'color-mix(in srgb,var(--pri) 45%,var(--off))':'var(--off)';
   openDlg(`<div class="dtop"><button type="button" class="btn sm" data-close>‹ Back</button><b>${esc(e.kind==='c'?'Cardio':e.kind==='b'?'Bodyweight':'Weights')}</b><span></span></div>
    <h2>${esc(e.name)}</h2><div>${e.areas.map((a,i)=>`<span class="tag">${a}${i?'':' · main'}</span>`).join('')}</div>
-   <div class="maps" style="max-width:260px"><figure>${bodySvg('front',f)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',f)}<figcaption>Back</figcaption></figure></div>
+   ${drawOf(e)?`<div class="figbox"><svg class="fig anim" id="anim" viewBox="0 0 120 100" role="img" aria-label="Drawing of ${esc(e.name)}, moving from start to finish"></svg><div class="frames"><figure style="margin:0">${figSvg(e,0)}<figcaption class="note">Start</figcaption></figure><figure style="margin:0">${figSvg(e,1)}<figcaption class="note">Finish</figcaption></figure></div></div>`:''}
+   ${e.custom?`<label class="note">Drawing<select id="drawpick"><option value="">None</option>${[...allEx().values()].filter(x=>!x.custom&&DRAW[x.id]).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${e.draw===x.id?'selected':''}>Looks like: ${esc(x.name)}</option>`).join('')}</select></label>`:''}
+   <div class="maps" style="max-width:${drawOf(e)?180:260}px"><figure>${bodySvg('front',f)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',f)}<figcaption>Back</figcaption></figure></div>
    ${e.tip?`<p style="margin:0"><b>Form:</b> ${esc(e.tip)}</p>`:''}
    <a class="btn" style="display:inline-grid;place-items:center;text-decoration:none" href="${e.link?esc(e.link):'https://www.youtube.com/results?search_query='+encodeURIComponent('how to do '+e.name+' proper form')}" target="_blank" rel="noopener">${e.link?'Watch your video':'Watch how (opens YouTube)'}</a>
    <h3>Your history</h3>${hist.map(w=>`<p style="margin:0" class="note"><b>${esc(fShort(w.d))}</b>: ${esc(w.items.find(i=>i.ex===id).sets.map(s=>setText(e,s)).join(', '))}</p>`).join('')||'<p class="note" style="margin:0">Not done yet.</p>'}
    <div class="acts">${e.custom?'<button class="btn dang" value="del">Delete</button>':''}<button class="btn pri" value="add">${S.draft?'Add to workout':'Start a workout with it'}</button></div>`,
    (fd,act)=>{if(act==='del'){S.custom=S.custom.filter(c=>c.id!==id);save();render();return}
-     if(!S.draft)S.draft={d:today(),items:[],started:Date.now()};const prev=lastFor(id,S.draft.id);S.draft.items.push({ex:id,sets:prev?[{...prev.it.sets[0]}]:[{}]});save();V.v='work';render()})}
+     if(!S.draft)S.draft={d:today(),items:[],started:Date.now()};const prev=lastFor(id,S.draft.id);S.draft.items.push({ex:id,sets:prev?[{...prev.it.sets[0]}]:[{}]});save();V.v='work';render()},
+   f=>{const a=f.querySelector('#anim');if(a)animate(a,drawOf(e));
+     f.querySelector('#drawpick')?.addEventListener('change',ev=>{const c=S.custom.find(x=>x.id===id);if(c){c.draw=ev.target.value||undefined;save();render();exInfo(id)}})})}
 function newEx(){openDlg(`<div class="dtop"><button type="button" class="btn sm" data-close>‹ Back</button><b>Your own exercise</b><button class="btn sm pri" value="save">Save</button></div>
   <label>Name<input name="n" required placeholder="e.g. Cable scarecrow (left arm)"></label>
   <label>Type<select name="k"><option value="w">Weights (pounds × reps)</option><option value="b">Bodyweight (reps)</option><option value="c">Cardio (miles and minutes)</option></select></label>
@@ -332,9 +423,10 @@ function newEx(){openDlg(`<div class="dtop"><button type="button" class="btn sm"
   <fieldset style="border:0;padding:0;margin:0"><legend class="note">Also works</legend><div class="chips">${AREAS.map(a=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" name="also" value="${a}" style="width:auto;min-height:0"> ${a}</label>`).join('')}</div></fieldset>
   <label>Form notes (optional)<input name="t" placeholder="What to remember about doing it right"></label>
   <label>Video link (optional)<input name="link" inputmode="url" placeholder="Paste a YouTube link"></label>
+  <label>Drawing (optional)<select name="dr"><option value="">None</option>${[...allEx().values()].filter(x=>!x.custom&&DRAW[x.id]).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}">Looks like: ${esc(x.name)}</option>`).join('')}</select></label>
   <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn pri" value="save">Save</button></div>`,
   fd=>{const n=String(fd.get('n')||'').trim();if(!n)return false;const a=fd.get('a'),also=fd.getAll('also').filter(x=>x!==a);
-    S.custom.push({id:'u'+uid(),name:n,kind:fd.get('k'),areas:[a,...also],tip:String(fd.get('t')||'').trim(),link:cleanLink(fd.get('link')),custom:1});save();toast(n+' added');render()})}
+    S.custom.push({id:'u'+uid(),name:n,kind:fd.get('k'),areas:[a,...also],tip:String(fd.get('t')||'').trim(),link:cleanLink(fd.get('link')),draw:fd.get('dr')||undefined,custom:1});save();toast(n+' added');render()})}
 function cleanLink(v){v=String(v||'').trim();if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}}
 function rtCard(r){const E=allEx(),names=r.items.map(id=>E.get(id)?.name).filter(Boolean);
   return `<div class="wblk"><h3><span>${esc(r.name)}</span></h3><p class="prev">${names.length} exercise${names.length===1?'':'s'}: ${esc(names.join(', '))}</p>
