@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your Workout</title>
 <meta name="claude:search" content="A phone-first workout tracker. Log weights by sets, pounds and reps, and runs by miles and minutes, choosing exercises by body area. Monthly goals for running and strength time, miles and sets work like a budget, split into weekly shares, with a body map that fills in as you train, routines saved from videos, and progress charts.">
-<meta name="theme-color" content="#1f4fd1">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Your Workout">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--card:light-dark(#f2f5fb,#171c2e);--ink:light-dark(#12151c,#eef1f8);--mute:light-dark(#5d6577,#9aa3b8);--line:light-dark(#dfe4ee,#2a3148);--pri:light-dark(#1f4fd1,#5b86ff);--pri2:light-dark(#e7eeff,#1d2a55);--ok:light-dark(#178a52,#3fcf86);--warn:light-dark(#d9541e,#ff8a5c);--off:light-dark(#d9dde6,#2b3247)}
+:root{color-scheme:light;--bg:#ffffff;--card:#f4f4f5;--ink:#141414;--mute:#8b8b90;--line:#ececee;--pri:#141414;--pri2:#ececee;--ok:#2f9a4c;--warn:#e0683f;--off:#e8e8eb;--acc:#a6dcab;--acc2:#3c9d55;--soft:#f7c3ae}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
 h1{font-size:30px;font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
@@ -41,7 +41,7 @@ nav.tabs button{min-height:58px;border:0;background:none;font-size:13px;font-wei
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{color:var(--pri)}
 </style>
-<header class="top"><h1 id="ttl">Your Workout</h1><button class="btn sm" id="setBtn" data-act="settings" aria-label="Settings and backup">Settings</button></header>
+<header class="top"><h1 id="ttl"><span class="dim">Your</span> Workout</h1><button class="btn sm" id="setBtn" data-act="settings" aria-label="Settings and backup">Settings</button></header>
 <main id="view"><p class="note">Loading…</p></main>
 <nav class="tabs" id="tabs">
   <button data-v="week" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Week</button>
@@ -55,7 +55,7 @@ nav.tabs button.on{color:var(--pri)}
 .card{background:var(--card);border-radius:14px;padding:14px}
 .wk-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
 @media(max-width:640px){.wk-hero{grid-template-columns:1fr}}
-.maps{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:360px;margin:0 auto}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:240px;margin:0 auto}
 .maps figure{margin:0;text-align:center}.maps figcaption{font-size:13px;color:var(--mute)}
 .map{width:100%;height:auto}.map .r{fill:var(--off);stroke:var(--bg);stroke-width:2;transition:fill .3s}.map .sk{fill:var(--off);opacity:.55}
 .wsec{padding:10px 14px 4px;margin-bottom:10px}.wsec h3{font-size:15px;color:var(--mute)}
@@ -109,6 +109,44 @@ dialog form{padding:18px;display:grid;gap:12px}
 .sample{font-size:13px;color:var(--mute);margin:6px 0 0}
 </style>
 
+<style>
+.dim{color:#b3b3b8}
+header.top{background:rgb(255 255 255/.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);border-bottom:1px solid var(--line)}
+header.top h1{color:var(--ink);font-size:24px;font-weight:700}
+header.top .btn{background:var(--card);color:var(--ink)}
+h2{font-size:26px;font-weight:700}h3{font-weight:600}
+.btn{border:0;border-radius:999px;background:var(--card);padding:0 18px}.btn.pri{background:var(--ink);color:#fff}.btn.sm{border-radius:999px}.btn.dang{background:#fdf0eb}
+.start{border-radius:999px}
+input,select,textarea{border-radius:12px;border-color:var(--line)}
+.card{border-radius:22px;padding:16px}.wsec{border-radius:22px}
+.wblk{border:0;background:var(--card);border-radius:20px;padding:14px}.wblk input,.wblk select{background:#fff}
+.plan{border:0;background:var(--card)}.plan .when{color:var(--acc2)}
+.chip{border:0;background:var(--card)}.chip.on{background:var(--ink);color:#fff}
+.tag{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.bar{height:12px;border-radius:99px;background:#fff}.bar i{border-radius:99px;background:var(--acc)}.bar.behind i{background:var(--soft)}.bar u{opacity:.3}
+.card .bar{background:#fff}
+.neg{color:var(--warn)}.pos{color:var(--ok)}
+.goal{border-bottom-color:#e6e6e9}
+.kpis div{border-radius:18px}
+.hr{background:#fff}
+.sl{border-color:var(--ink);color:var(--ink)}.sl.ok{background:var(--ink);border-color:var(--ink)}
+.fig .w{stroke:var(--acc2)}.fig .wf{fill:var(--acc2)}.fig .wl{stroke:var(--acc2)}.fig .c{stroke:var(--acc2)}
+.figbox{background:var(--card);border-radius:20px}.ex .ico.d{background:var(--card);border-radius:14px}
+.ex,.wo{border-bottom-color:var(--line)}
+nav.tabs{background:rgb(255 255 255/.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top-color:var(--line)}
+nav.tabs button{color:#a3a3a8}nav.tabs button.on{color:var(--ink)}
+dialog{border-radius:26px}
+.toast{border-radius:999px;padding:12px 18px}
+.days{margin-bottom:14px}.big{margin:6px 0 10px;font-size:15px}.big b{font-size:34px;letter-spacing:-.02em;margin-right:4px}
+.dbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}
+.dcol{display:grid;gap:6px;justify-items:center}.dcol small{font-size:11px;color:var(--mute);min-height:14px}
+.dtrack{height:110px;width:100%;max-width:46px;display:flex;align-items:flex-end}.dtrack i{display:block;width:100%;border-radius:12px 12px 6px 6px;background:var(--acc)}
+.dcol.now .dtrack i{background:var(--acc2)}
+.dlab{display:grid;justify-items:center;width:100%;max-width:46px;padding:5px 0;border-radius:12px;background:#fff;font-size:11px;color:var(--mute);border:1.5px solid transparent}
+.wblk .btn:not(.pri),.plan .btn:not(.pri),.card .btn:not(.pri){background:#fff}
+a.btn{color:var(--ink)}
+.dlab b{font-size:15px;color:var(--ink)}.dlab.today{background:var(--ink);color:#d0d0d4}.dlab.today b{color:#fff}.dlab.pl{border-color:var(--ink)}
+</style>
 <dialog id="dlg"><form id="dlgf" method="dialog"></form></dialog>
 
 <script>
@@ -122,6 +160,8 @@ const LIB=[
  ['dbpress','Dumbbell bench press','w',['Chest','Arms','Shoulders'],'Start with the weights over your chest. Lower slowly until your elbows are just below the bench, then press back up.'],
  ['incline','Incline dumbbell press','w',['Chest','Shoulders','Arms'],'Bench at about 30°. Press up and slightly in, without letting the weights crash together.'],
  ['pushup','Push-up','b',['Chest','Arms','Core'],'Body in one straight line from head to heels. Chest to just above the floor, then push away.'],
+ ['declfly','Dumbbell fly (decline bench)','w',['Chest','Shoulders'],'Hook your feet, slight bend in the elbows. Open your arms wide until you feel a stretch across your chest, then bring the weights back together over it.'],
+ ['cbench','Cable bench press (flat, underhand grip, long bar)','w',['Chest','Arms','Shoulders'],'Palms facing you. Lower the bar toward your lower chest with elbows close to your sides, then press straight up.'],
  ['fly','Cable chest fly','w',['Chest','Shoulders'],'Slight bend in the elbows the whole time. Bring your hands together in a hugging arc.'],
  ['pullup','Pull-up (regular grip)','b',['Back','Arms'],'Hands a little wider than shoulders, palms away. Pull your chest toward the bar, lower all the way with control.'],
  ['chinup','Chin-up','b',['Back','Arms'],'Palms toward you. Pull until your chin clears the bar; don’t swing.'],
@@ -130,15 +170,19 @@ const LIB=[
  ['dbrow','One-arm dumbbell row','w',['Back','Arms'],'Knee and hand on the bench, back flat. Pull the weight toward your hip.'],
  ['deadlift','Deadlift','w',['Back','Legs','Core'],'Bar over mid-foot, back flat, chest up. Push the floor away and stand tall; keep the bar close.'],
  ['ohp','Overhead press','w',['Shoulders','Arms','Core'],'Squeeze your glutes and brace. Press straight up, moving your head back so the bar passes your face.'],
+ ['yfly','Standing Y fly (dumbbells)','w',['Shoulders','Back'],'Light weights, thumbs up. Raise your arms up and out into a Y to about head height, then lower slowly. Keep your ribs down and don’t arch your back.'],
+ ['cshp','Cable shoulder press (Cuban, seated, long bar)','w',['Shoulders','Arms'],'Sit tall with the bar at shoulder height. Press straight up without leaning back, then lower to shoulder height with control.'],
  ['latraise','Lateral raise','w',['Shoulders'],'Light weight, slight elbow bend. Raise to shoulder height, pinkies slightly up, lower slowly.'],
  ['scarecrow','Cable scarecrow (single arm)','w',['Shoulders','Back'],'Elbow at shoulder height and bent 90°. Rotate the forearm up to vertical and back down slowly.'],
  ['facepull','Face pull','w',['Shoulders','Back'],'Rope at face height. Pull toward your eyes with elbows high, pulling the rope apart.'],
  ['curl','Dumbbell curl','w',['Arms'],'Elbows pinned at your sides. Curl up, squeeze, and lower all the way.'],
  ['hammer','Hammer curl','w',['Arms'],'Palms facing each other the whole time. No swinging.'],
+ ['dbtri','Dumbbell triceps extension (flat bench)','w',['Arms'],'Arms straight up over your chest. Keep your upper arms still and bend only at the elbows to lower the weight beside your head, then straighten.'],
  ['pushdown','Triceps pushdown','w',['Arms'],'Elbows tucked at your sides. Push the bar down until your arms are straight.'],
  ['dips','Dips','b',['Arms','Chest','Shoulders'],'Lean slightly forward. Lower until your upper arms are level with the floor, then press up.'],
  ['plank','Plank (seconds as reps)','b',['Core'],'Forearms under shoulders, body straight, squeeze glutes. Log seconds held as reps.'],
  ['crunch','Crunch','b',['Core'],'Hands lightly behind your head. Curl your shoulders off the floor using your abs, not your neck.'],
+ ['crunchair','Crunch (legs straight in air)','b',['Core'],'Legs straight up with your feet over your hips. Reach toward your toes as you lift your shoulders off the floor, then lower slowly.'],
  ['bosul','Bosu ball crunch (cross body, left)','b',['Core'],'Lower back on the ball. Crunch up and rotate toward the left knee.'],
  ['bosur','Bosu ball crunch (cross body, right)','b',['Core'],'Lower back on the ball. Crunch up and rotate toward the right knee.'],
  ['chop','Cable woodchopper (high)','w',['Core','Shoulders'],'Arms long, pull from high to low across your body, turning through your hips and chest.'],
@@ -209,6 +253,12 @@ const DRAW={
  dbpress:['86 57 76 62 68 74 70 60 44 62 28 70 26 92','86 57 76 62 77 46 77 31 44 62 28 70 26 92','bench db floor'],
  incline:['74 33 68 42 60 54 64 40 46 64 30 68 28 92','74 33 68 42 71 27 73 12 46 64 30 68 28 92','incl db floor'],
  pushup:['94 58 84 64 84 79 84 93 50 75 32 83 14 92','96 72 86 78 78 80 84 93 52 84 33 88 14 92','floor'],
+ declfly:['82 71 72 67 66 79 62 88 40 57 26 52 20 64','82 71 72 67 72 54 72 40 40 57 26 52 20 64','decl db floor'],
+ cbench:['86 57 76 62 68 74 70 60 44 62 28 70 26 92','86 57 76 62 77 46 77 31 44 62 28 70 26 92','bench cable:100,96 floor'],
+ yfly:['60 10 60 22 54 38 52 52 60 52 54 72 52 92 66 38 68 52 66 72 68 92','60 10 60 22 48 12 38 3 60 52 54 72 52 92 72 12 82 3 66 72 68 92','db db2 floor'],
+ cshp:['60 30 60 40 40 54 42 43 60 66 54 74 54 92 80 54 78 43 66 74 66 92','60 30 60 40 48 22 46 8 60 66 54 74 54 92 72 22 74 8 66 74 66 92','seat:42,67,36 barline cable:20,96 cable2:100,96 floor'],
+ dbtri:['86 57 76 62 76 46 90 50 44 62 28 70 26 92','86 57 76 62 76 46 76 31 44 62 28 70 26 92','bench db floor'],
+ crunchair:['92 82 82 86 80 74 74 64 50 86 50 66 50 46','84 66 76 74 66 62 56 52 50 86 50 66 50 46','floor'],
  fly:['60 10 60 22 42 26 26 28 60 52 54 72 52 92 78 26 94 28 66 72 68 92','60 10 60 22 50 30 57 40 60 52 54 72 52 92 70 30 63 40 66 72 68 92','cable:4,14 cable2:116,14 floor'],
  pullup:['60 28 60 38 46 26 44 12 60 66 58 82 56 97 74 26 76 12 62 82 64 97','60 8 60 20 40 24 44 12 60 48 58 64 56 79 80 24 76 12 62 64 64 79','pullbar'],
  chinup:['60 28 60 38 52 26 50 12 60 66 58 82 56 97 68 26 70 12 62 82 64 97','60 8 60 20 46 24 50 12 60 48 58 64 56 79 74 24 70 12 62 64 64 79','pullbar'],
@@ -245,13 +295,14 @@ const DRAW={
 const PK=['hd','sh','el','ha','hp','kn','ft','e2','h2','k2','f2'];
 function pp(str){const n=str.split(' ').map(Number),o={};PK.forEach((k,i)=>o[k]=[n[i*2],n[i*2+1]]);if(n.length<22){o.e2=o.el;o.h2=o.ha;o.k2=o.kn;o.f2=o.ft}return o}
 const drawOf=e=>e&&(DRAW[e.id]||DRAW[e.draw]);
-const BACK=new Set(['floor','bench','bench2','incl','pullbar','bars','seat','ball','bike','rail','recl']);
+const BACK=new Set(['decl','floor','bench','bench2','incl','pullbar','bars','seat','ball','bike','rail','recl']);
 function figInner(p,props){const L=(a,b,c)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="${c}"/>`,list=props.split(' ');
   const prop=name=>{const [n,a]=name.split(':'),v=a?a.split(',').map(Number):[],h=p.ha,h2=p.h2;switch(n){
    case 'floor':return '<line x1="4" y1="94" x2="116" y2="94" class="fp"/>';
    case 'bench':return '<rect x="20" y="66" width="62" height="5" rx="2" class="fq"/>'+L([26,71],[26,93],'fp')+L([76,71],[76,93],'fp');
    case 'bench2':return '<rect x="26" y="68" width="58" height="5" rx="2" class="fq"/>'+L([32,73],[32,93],'fp')+L([78,73],[78,93],'fp');
    case 'incl':return L([34,72],[64,46],'fq6')+L([40,74],[40,93],'fp')+L([60,56],[60,93],'fp');
+   case 'decl':return L([28,60],[82,74],'fq6')+L([36,62],[36,93],'fp')+L([76,73],[76,93],'fp');
    case 'recl':return L([42,74],[14,42],'fq6');
    case 'pullbar':return L([26,12],[94,12],'fp')+L([26,12],[26,100],'fp')+L([94,12],[94,100],'fp');
    case 'bars':return L([34,52],[88,52],'fp')+L([40,52],[40,94],'fp')+L([82,52],[82,94],'fp');
@@ -281,7 +332,7 @@ function animate(svg,d){const A=pp(d[0]),B=pp(d[1]);cancelAnimationFrame(animT);
     const o={};for(const k of PK)o[k]=[A[k][0]+(B[k][0]-A[k][0])*t,A[k][1]+(B[k][1]-A[k][1])*t];
     svg.innerHTML=figInner(o,d[2]);animT=requestAnimationFrame(step)};
   animT=requestAnimationFrame(step)}
-const shade=p=>p<=0?'var(--off)':`color-mix(in srgb,var(--pri) ${Math.round(25+Math.min(1,p)*75)}%,var(--off))`;
+const shade=p=>p<=0?'var(--off)':`color-mix(in srgb,var(--acc2) ${Math.round(25+Math.min(1,p)*75)}%,var(--off))`;
 
 /* ---------- views ---------- */
 function gRow(lab,done,g,p,f,u,tol,extra){if(!g)return '';const behind=done+tol<g*p&&done<g;
@@ -298,34 +349,40 @@ function vWeek(){
   const sets=AREAS.filter(a=>a!=='Cardio'&&G.mo[a]).map(a=>gRow(a,T.sets[a]||0,wkS(a),pace,N,'sets',1,`Month: ${TM.sets[a]||0} / ${G.mo[a]}`)).join('');
   const recent=[...S.workouts].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
   const any=time||run||sets;
-  return `<div class="wk-hero">
+  const days=[...Array(7)].map((_,i)=>{const d=addDays(ws,i),X=tally(d,d);return{d,m:X.runMin+X.strMin,pl:S.plans.some(p=>!p.done&&p.d===d)}}),dmax=Math.max(60,...days.map(x=>x.m)),wkMin=days.reduce((a,x)=>a+x.m,0);
+  const dayCard=`<div class="card days"><div class="row" style="justify-content:space-between;align-items:baseline"><h2><span class="dim">This</span> week</h2><span class="note">${esc(fShort(ws))} – ${esc(fShort(we))}</span></div>
+   <p class="big"><b>${fmt(wkMin/60,1)}</b> hours trained<span class="note"> · ${T.total} sets${T.mi.run?` · ${fmt(T.mi.run)} mi`:''}</span></p>
+   <div class="dbars">${days.map(x=>`<div class="dcol ${x.d===t?'now':''}"><small>${x.m?Math.round(x.m)+'m':''}</small><div class="dtrack"><i style="height:${x.m?Math.max(8,x.m/dmax*100):0}%"></i></div><span class="dlab ${x.d===t?'today':''} ${x.pl?'pl':''}">${parseD(x.d).toLocaleDateString(undefined,{weekday:'narrow'})}<b>${parseD(x.d).getDate()}</b></span></div>`).join('')}</div>
+   ${days.some(x=>x.pl)?'<p class="note" style="margin:8px 0 0">Outlined days have a planned workout.</p>':''}</div>`;
+  return `${dayCard}<div class="row" style="margin:0 0 14px"><button class="btn pri start" data-act="start" style="flex:2;margin:0">${S.draft?'Continue workout':'+ Start a workout'}</button><button class="btn start" data-act="newplan" style="flex:1;margin:0;font-size:16px">${S.pdraft?'Continue plan':'+ Plan one'}</button></div>
+   ${(()=>{const up=openPlans().filter(p=>p.d>=weekStart(t));return up.length?`<h3>Planned</h3>${up.slice(0,4).map(planCard).join('')}`:''})()}
+   <div class="wk-hero" style="margin-top:14px">
    <div class="card"><div class="maps"><figure>${bodySvg('front',fill)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',fill)}<figcaption>Back</figcaption></figure></div>
    <p class="note" style="text-align:center;margin:6px 0 0">Each area fills in brighter as you work toward this week’s share of its goal.</p></div>
-   <div><h2>${fShort(ws)} – ${fShort(we)}</h2><p class="note" style="margin:2px 0 6px">This week’s share of your ${esc(d0.toLocaleDateString(undefined,{month:'long'}))} goals. The thin line marks where you’d be on pace today.</p>
+   <div><h2><span class="dim">Your</span> goals</h2><p class="note" style="margin:2px 0 6px">This week’s share of your ${esc(d0.toLocaleDateString(undefined,{month:'long'}))} goals. The thin line marks where you’d be on pace today.</p>
    ${any?'':'<div class="card"><p class="note">No goals yet. Set them under Goals.</p></div>'}
    ${time?`<div class="card wsec"><h3>Time</h3>${time}</div>`:''}
    ${run?`<div class="card wsec"><h3>Running</h3>${run}</div>`:''}
    ${sets?`<div class="card wsec"><h3>Strength sets</h3>${sets}</div>`:''}</div></div>
-   <div class="row" style="margin:14px 0"><button class="btn pri start" data-act="start" style="flex:2;margin:0">${S.draft?'Continue workout':'+ Start a workout'}</button><button class="btn start" data-act="newplan" style="flex:1;margin:0;font-size:16px">${S.pdraft?'Continue plan':'+ Plan one'}</button></div>
-   ${(()=>{const up=openPlans().filter(p=>p.d>=weekStart(t));return up.length?`<h3>Planned</h3>${up.slice(0,4).map(planCard).join('')}`:''})()}
+
    <h3>Recent workouts</h3>${recent.map(woRow).join('')||'<p class="note">Nothing logged yet.</p>'}
    ${S.workouts.some(w=>w.sample)?'<p class="sample">Sample workouts are shown so you can look around. Remove them in Settings.</p>':''}`}
 function woRow(w){const E=allEx(),names=w.items.map(i=>E.get(i.ex)?.name).filter(Boolean),sets=w.items.reduce((s,i)=>s+i.sets.length,0);
   return `<button class="wo" data-act="openwo" data-id="${esc(w.id)}"><b>${esc(fDate(w.d))}</b>${w.pname?' · '+esc(w.pname):''} · ${w.items.length} exercise${w.items.length>1?'s':''}, ${sets} set${sets>1?'s':''}<small>${esc(names.slice(0,3).join(', '))}${names.length>3?'…':''}</small></button>`}
 function vLog(){const ws=[...S.workouts].sort((a,b)=>b.d.localeCompare(a.d));
   const op=openPlans();
-  return `<div class="row" style="justify-content:space-between"><h2>Workout log</h2><div class="row"><button class="btn sm" data-act="newplan">${S.pdraft?'Continue plan':'+ Plan one'}</button><button class="btn pri sm" data-act="start">${S.draft?'Continue workout':'+ Start a workout'}</button></div></div>${op.length?`<h3 style="margin-top:12px">Planned</h3>${op.map(planCard).join('')}<h3 style="margin-top:12px">Done</h3>`:''}${ws.map(woRow).join('')||'<p class="note">No workouts yet. Start one, or add exercises from the Exercises tab.</p>'}`}
-function exIcon(e){if(drawOf(e))return `<span class="ico d">${figSvg(e,0)}</span>`;const f=a=>e.areas[0]===a?'var(--pri)':e.areas.includes(a)?'color-mix(in srgb,var(--pri) 45%,var(--off))':'var(--off)';return `<span class="ico">${bodySvg(e.areas[0]==='Back'?'back':'front',f)}</span>`}
+  return `<div class="row" style="justify-content:space-between"><h2><span class="dim">Workout</span> log</h2><div class="row"><button class="btn sm" data-act="newplan">${S.pdraft?'Continue plan':'+ Plan one'}</button><button class="btn pri sm" data-act="start">${S.draft?'Continue workout':'+ Start a workout'}</button></div></div>${op.length?`<h3 style="margin-top:12px">Planned</h3>${op.map(planCard).join('')}<h3 style="margin-top:12px">Done</h3>`:''}${ws.map(woRow).join('')||'<p class="note">No workouts yet. Start one, or add exercises from the Exercises tab.</p>'}`}
+function exIcon(e){if(drawOf(e))return `<span class="ico d">${figSvg(e,0)}</span>`;const f=a=>e.areas[0]===a?'var(--acc2)':e.areas.includes(a)?'color-mix(in srgb,var(--acc2) 45%,var(--off))':'var(--off)';return `<span class="ico">${bodySvg(e.areas[0]==='Back'?'back':'front',f)}</span>`}
 function vEx(){const E=[...allEx().values()],q=V.q.toLowerCase();
   const L=E.filter(e=>(V.area==='All'||e.areas.includes(V.area))&&(!q||e.name.toLowerCase().includes(q))).sort((a,b)=>(V.area!=='All'?(a.areas[0]===V.area?0:1)-(b.areas[0]===V.area?0:1):0)||a.name.localeCompare(b.name));
-  return `<div class="row" style="justify-content:space-between"><h2>Exercises</h2><div class="row"><button class="btn sm" data-act="fromvid">+ From a video</button><button class="btn sm" data-act="newex">+ Your own</button></div></div>
+  return `<div class="row" style="justify-content:space-between"><h2><span class="dim">All</span> exercises</h2><div class="row"><button class="btn sm" data-act="fromvid">+ From a video</button><button class="btn sm" data-act="newex">+ Your own</button></div></div>
   ${S.routines.length?`<h3 style="margin:14px 0 4px">Your routines</h3>${S.routines.map(rtCard).join('')}`:''}
   <input id="exq" placeholder="Search exercises" value="${esc(V.q)}" style="margin-top:8px" aria-label="Search exercises">
   <div class="chips">${['All',...AREAS].map(a=>`<button class="chip ${V.area===a?'on':''}" data-act="area" data-a="${a}">${a}</button>`).join('')}</div>
   <div class="exl">${L.map(e=>`<button class="ex" data-act="exinfo" data-id="${esc(e.id)}">${exIcon(e)}<span><b>${esc(e.name)}</b><small>${e.areas.map(a=>`<span class="tag">${a}</span>`).join('')}${e.custom?' · yours':''}</small></span></button>`).join('')||'<p class="note">Nothing matches.</p>'}</div>`}
 function vGoals(){const G=S.goals,P=S.plan,A=avg4(),last=v=>`<small>Last 4 weeks: about ${v} a month</small>`;
   const inp=(id,v,lab,mode='decimal')=>`<input inputmode="${mode}" id="${id}" value="${v||''}" placeholder="0" aria-label="${lab}">`;
-  return `<h2>Goals</h2><p class="note" style="margin:4px 0 10px">Set goals for the month, like a budget. The Week screen gives each week its share and shows whether you’re on pace.</p>
+  return `<h2><span class="dim">Plan for</span> the month</h2><p class="note" style="margin:4px 0 10px">Set goals for the month, like a budget. The Week screen gives each week its share and shows whether you’re on pace.</p>
   <div class="card"><h3>Your time</h3><p class="note" style="margin:2px 0 4px">Start with the hours you can give each week, then split them between running and strength.</p>
   <div class="gr"><span><b>Hours a week, total</b></span>${inp('p-hrs',P.hrs,'Hours a week')}</div>
   <div class="gr"><span><b>Share for running</b><small>The rest goes to strength</small></span><select id="p-share" aria-label="Share for running">${[50,60,70,75,80,85,90,100].map(v=>`<option value="${v}" ${v==P.share?'selected':''}>${v}%</option>`).join('')}</select></div>
@@ -339,7 +396,7 @@ function vGoals(){const G=S.goals,P=S.plan,A=avg4(),last=v=>`<small>Last 4 weeks
   ${AREAS.filter(a=>a!=='Cardio').map(a=>`<div class="gr"><span><b>${a}</b>${last(fmt(A.sets[a]||0,0))}</span>${inp('g-'+a,G.mo[a],a+' sets a month','numeric')}</div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="gavg">Use my last 4 weeks</button><button class="btn" data-act="gup">Last 4 weeks + 10%</button><button class="btn pri" data-act="gsave" style="margin-left:auto">Save goals</button></div>`}
 function vProg(){const E=allEx(),used=[...new Set(S.workouts.flatMap(w=>w.items.map(i=>i.ex)))].filter(id=>E.has(id));
-  if(!used.length)return `<h2>Progress</h2><p class="note">Log a few workouts and your charts appear here.</p>`;
+  if(!used.length)return `<h2><span class="dim">Your</span> progress</h2><p class="note">Log a few workouts and your charts appear here.</p>`;
   if(!used.includes(V.pex))V.pex=used[0];const e=E.get(V.pex);
   const rw=V.rw||'all',okW=i=>i.ex===e.id&&(e.id!=='run'||rw==='all'||(i.where||'out')===rw);
   const pts=S.workouts.filter(w=>w.items.some(okW)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const it=w.items.find(okW);
@@ -348,18 +405,18 @@ function vProg(){const E=allEx(),used=[...new Set(S.workouts.flatMap(w=>w.items.
   const hrPts=e.kind!=='c'?[]:S.workouts.filter(w=>w.items.some(i=>okW(i)&&hrDrop(i.hr)!=null)).sort((a,b)=>a.d.localeCompare(b.d)).map(w=>{const h=w.items.find(i=>okW(i)&&hrDrop(i.hr)!=null).hr;return{d:w.d.slice(0,10),v:hrDrop(h),max:num(h.max)}});
   const pick=`<label class="note" for="pex" style="display:block;margin-top:8px">Exercise</label><select id="pex">${used.map(id=>`<option value="${esc(id)}" ${id===e.id?'selected':''}>${esc(E.get(id).name)}</option>`).join('')}</select>`
    +(e.id==='run'?`<div class="chips">${[['all','All runs'],['out','Outdoor'],['tread','Treadmill']].map(([v,l])=>`<button type="button" class="chip ${rw===v?'on':''}" data-act="rw" data-w="${v}">${l}</button>`).join('')}</div>`:'');
-  if(!pts.length)return `<h2>Progress</h2>${pick}<p class="note">No ${rw==='tread'?'treadmill':'outdoor'} runs logged yet.</p>`;
+  if(!pts.length)return `<h2><span class="dim">Your</span> progress</h2>${pick}<p class="note">No ${rw==='tread'?'treadmill':'outdoor'} runs logged yet.</p>`;
   const unit=e.kind==='w'?'lb':e.kind==='b'?'reps':'mi',best=Math.max(...pts.map(p=>p.v)),last=pts.at(-1),first=pts[0];
   const wkRows=[];const ws=weekStart(today());for(let k=7;k>=0;k--){const s=addDays(ws,-7*k);wkRows.push({s,T:tally(s,addDays(s,6))})}
   const mx=Math.max(1,...wkRows.map(r=>r.T.total));
-  return `<h2>Progress</h2>
+  return `<h2><span class="dim">Your</span> progress</h2>
   ${pick}
   <div class="kpis"><div><span>Best</span><b>${fmt(best)} ${unit}</b></div><div><span>Last time</span><b>${fmt(last.v)} ${unit}</b></div><div><span>Since first</span><b class="${last.v-first.v>=0?'pos':'neg'}">${last.v-first.v>=0?'+':''}${fmt(last.v-first.v)} ${unit}</b></div></div>
   <div class="card"><h3 style="margin-bottom:4px">${e.kind==='w'?'Heaviest set':e.kind==='b'?'Most reps in a set':'Distance'} each time</h3><svg class="chart" id="pchart" data-unit="${unit}" data-src="pdata" aria-label="Progress chart"></svg></div>
   ${e.kind==='c'&&hrPts.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:4px">Heart rate recovery each time</h3><p class="note" style="margin:0">How far your heart rate drops in the 2 minutes after you stop, in beats per minute. Higher is better.</p><svg class="chart" id="hchart" data-unit="bpm" data-src="hdata" aria-label="Heart rate recovery chart"></svg>
    <div class="kpis" style="margin-bottom:0"><div><span>Best drop</span><b>${fmt(Math.max(...hrPts.map(p=>p.v)),0)}</b></div><div><span>Last drop</span><b>${fmt(hrPts.at(-1).v,0)}</b></div><div><span>Last max</span><b>${fmt(hrPts.at(-1).max,0)}</b></div></div></div>`:''}
   <h3 style="margin:16px 0 6px">Sets and hours per week, last 8 weeks</h3>
-  <div class="card">${wkRows.map(r=>`<div class="goal" style="grid-template-columns:62px minmax(0,1fr) auto;align-items:center;padding:6px 0"><small style="grid-column:auto">${fShort(r.s)}</small><div class="bar" style="grid-column:auto"><i style="width:${r.T.total/mx*100}%;background:var(--pri)"></i></div><b style="text-align:right;white-space:nowrap">${r.T.total} · ${fmt((r.T.runMin+r.T.strMin)/60,1)} h</b></div>`).join('')}</div>`
+  <div class="card">${wkRows.map(r=>`<div class="goal" style="grid-template-columns:62px minmax(0,1fr) auto;align-items:center;padding:6px 0"><small style="grid-column:auto">${fShort(r.s)}</small><div class="bar" style="grid-column:auto"><i style="width:${r.T.total/mx*100}%;background:var(--acc)"></i></div><b style="text-align:right;white-space:nowrap">${r.T.total} · ${fmt((r.T.runMin+r.T.strMin)/60,1)} h</b></div>`).join('')}</div>`
   +`<script type="application/json" id="pdata">${JSON.stringify(pts).replace(/</g,'\\u003c')}<\/script><script type="application/json" id="hdata">${JSON.stringify(hrPts).replace(/</g,'\\u003c')}<\/script>`}
 function drawChart(){document.querySelectorAll('svg.chart[data-src]').forEach(drawOne)}
 function drawOne(svg){const dat=document.getElementById(svg.dataset.src);if(!dat)return;const pts=JSON.parse(dat.textContent),W=svg.clientWidth||320,H=220,l=40,r=12,t=14,b=26,unit=svg.dataset.unit;
@@ -369,8 +426,8 @@ function drawOne(svg){const dat=document.getElementById(svg.dataset.src);if(!dat
   const ticks=[y0,(y0+y1)/2,y1],dp=(y1-y0)<6?1:0;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v,dp)}</text>`).join('')
-   +`<polyline fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>`
-   +pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="var(--bg)" stroke="var(--pri)" stroke-width="2.5"><title>${esc(fShort(p.d))}: ${fmt(p.v)} ${unit}</title></circle>`).join('')
+   +`<polyline fill="none" stroke="var(--acc2)" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>`
+   +pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="var(--bg)" stroke="var(--acc2)" stroke-width="2.5"><title>${esc(fShort(p.d))}: ${fmt(p.v)} ${unit}</title></circle>`).join('')
    +[0,pts.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${pts.length===1?'middle':i?'end':'start'}" font-size="12" fill="var(--mute)">${esc(fShort(pts[i].d))}</text>`).join('')}
 
 /* ---------- the workout being logged ---------- */
@@ -379,7 +436,7 @@ const tgt=(s,f)=>s.t&&s.t[f]!=null&&s.t[f]!==''?s.t[f]:'';
 const isDone=s=>num(s.r)||num(s.w)||num(s.mi)||num(s.min);
 function vWork(){const isP=V.v==='plan',D=DR(),E=allEx();
   const planned=!isP&&D.plan?D.items.reduce((n,it)=>n+it.sets.filter(x=>x.t).length,0):0,doneN=planned?D.items.reduce((n,it)=>n+it.sets.filter(x=>x.t&&isDone(x)).length,0):0;
-  return `<div class="row" style="justify-content:space-between"><h2>${isP?(D.id?'Edit plan':'Plan a workout'):D.id?'Edit workout':'Today’s workout'}</h2><input type="date" id="w-d" value="${esc(D.d.slice(0,10))}" style="width:auto" aria-label="${isP?'Plan date':'Workout date'}"></div>
+  return `<div class="row" style="justify-content:space-between"><h2>${isP?(D.id?'<span class="dim">Edit</span> plan':'<span class="dim">Plan a</span> workout'):D.id?'<span class="dim">Edit</span> workout':'<span class="dim">Today’s</span> workout'}</h2><input type="date" id="w-d" value="${esc(D.d.slice(0,10))}" style="width:auto" aria-label="${isP?'Plan date':'Workout date'}"></div>
   ${isP?`<label class="note" style="display:block;margin:6px 0">Name (optional)<input id="p-name" value="${esc(D.name||'')}" placeholder="e.g. Upper body, Long run"></label><p class="note" style="margin:0 0 6px">Add the exercises and the weights, reps or miles you’re aiming for. When it’s time, tap Start on the Week screen and work down the list.</p>`:''}
   ${planned?`<div class="card" style="margin:8px 0;padding:10px 14px"><b>${esc(D.pname||'Planned workout')}</b> · ${doneN} of ${planned} planned sets done<div class="bar" style="margin-top:6px"><i style="width:${doneN/planned*100}%"></i></div><small class="note">Tap a set’s number to fill in what you planned, or type what you actually did.</small></div>`:''}
   ${isP?'':`<div class="gr" style="border:0;padding:4px 0"><span><b>Workout time, minutes</b><small>For the whole session. Runs also count their own minutes.</small></span><input id="w-min" inputmode="numeric" value="${esc(D.min??'')}" placeholder="${D.started&&!D.id?'about '+Math.max(1,Math.round((Date.now()-D.started)/6e4)):'e.g. 45'}" aria-label="Workout time in minutes"></div>`}
@@ -453,7 +510,7 @@ function openDlg(html,onSubmit,setup){const old=$('#dlgf'),f=old.cloneNode(false
   const d=$('#dlg');if(!d.open)d.showModal();setup&&setup(f);d.scrollTop=0}
 function closeDlg(){const d=$('#dlg');if(d.open)d.close()}
 function exInfo(id){const e=allEx().get(id);if(!e)return;const hist=S.workouts.filter(w=>w.items.some(i=>i.ex===id)).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
-  const f=a=>e.areas[0]===a?'var(--pri)':e.areas.includes(a)?'color-mix(in srgb,var(--pri) 45%,var(--off))':'var(--off)';
+  const f=a=>e.areas[0]===a?'var(--acc2)':e.areas.includes(a)?'color-mix(in srgb,var(--acc2) 45%,var(--off))':'var(--off)';
   openDlg(`<div class="dtop"><button type="button" class="btn sm" data-close>‹ Back</button><b>${esc(e.kind==='c'?'Cardio':e.kind==='b'?'Bodyweight':'Weights')}</b><span></span></div>
    <h2>${esc(e.name)}</h2><div>${e.areas.map((a,i)=>`<span class="tag">${a}${i?'':' · main'}</span>`).join('')}</div>
    ${drawOf(e)?`<div class="figbox"><svg class="fig anim" id="anim" viewBox="0 0 120 100" role="img" aria-label="Drawing of ${esc(e.name)}, moving from start to finish"></svg><div class="frames"><figure style="margin:0">${figSvg(e,0)}<figcaption class="note">Start</figcaption></figure><figure style="margin:0">${figSvg(e,1)}<figcaption class="note">Finish</figcaption></figure></div></div>`:''}
@@ -523,8 +580,8 @@ function settings(){const n=S.workouts.length,smp=S.workouts.filter(w=>w.sample)
 let f2=false;
 
 /* ---------- render and events ---------- */
-const TITLES={week:'Your Workout',log:'Your Workout',ex:'Your Workout',prog:'Your Workout',goals:'Your Workout',work:'Your Workout',plan:'Your Workout'};
-function render(){if(V.v==='work'&&!S.draft)V.v='week';if(V.v==='plan'&&!S.pdraft)V.v='week';$('#ttl').textContent=TITLES[V.v];
+const TITLES={};
+function render(){if(V.v==='work'&&!S.draft)V.v='week';if(V.v==='plan'&&!S.pdraft)V.v='week';
   $('#view').innerHTML=V.v==='week'?vWeek():V.v==='log'?vLog():V.v==='ex'?vEx():V.v==='prog'?vProg():V.v==='goals'?vGoals():vWork();
   if(V.v==='plan')$('#p-name')?.addEventListener('input',e=>{S.pdraft.name=e.target.value;save()});
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===V.v||((V.v==='work'||V.v==='plan')&&b.dataset.v==='week')));
