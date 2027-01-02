@@ -255,7 +255,9 @@ function tally(from,to){const E=allEx(),sets={},mi={};let total=0,runMin=0,strMi
       if(e.kind==='c'){const m=it.sets.reduce((s,x)=>s+num(x.mi),0),mn=it.sets.reduce((s,x)=>s+num(x.min),0);mi[e.id]=(mi[e.id]||0)+m;wc+=mn;if(e.id==='run'){runMin+=mn;if(it.where==='tread')tread+=m;else outd+=m}else cardMin+=mn}
       else{const n=it.sets.filter(x=>num(x.r)>0).length;wn+=n;sets[e.areas[0]]=(sets[e.areas[0]]||0)+n;total+=n}}
     // strength time: the workout's own minutes less any cardio in it; if no time was entered, about 3 minutes a set
-    if(wn)strMin+=num(w.min)?Math.max(0,num(w.min)-wc):wn*3}
+    if(wn)strMin+=num(w.min)?Math.max(0,num(w.min)-wc):wn*3;
+    // a cardio-only session timed by the clock, with no minutes typed on its sets: the clock's minutes go to that cardio
+    else if(num(w.min)&&!wc){const E2=w.items.map(i=>E.get(i.ex)).filter(e=>e&&e.kind==='c');if(E2.length){if(E2.some(e=>e.id==='run'))runMin+=num(w.min);else cardMin+=num(w.min)}}}
   return{sets,mi,total,runMin,strMin,cardMin,outd,tread}}
 const avg4=()=>{const ws=weekStart(today()),a={sets:{},runMi:0,runMin:0,strMin:0};for(let k=1;k<=4;k++){const s=addDays(ws,-7*k),T=tally(s,addDays(s,6));for(const x of AREAS)a.sets[x]=(a.sets[x]||0)+(T.sets[x]||0)*4.35/4;a.runMi+=(T.mi.run||0)*4.35/4;a.runMin+=T.runMin*4.35/4;a.strMin+=T.strMin*4.35/4}return a};
 function lastFor(exId,beforeId){const ws=S.workouts.map((w,i)=>[w,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)||b[1]-a[1]).map(x=>x[0]);for(const w of ws){if(w.id===beforeId)continue;const it=w.items.find(i=>i.ex===exId);if(it)return{w,it}}return null}
@@ -366,18 +368,19 @@ function vWeek(){
   const wk=x=>x?x*share:0,wkS=a=>G.mo[a]?Math.max(1,Math.round(G.mo[a]*share)):0;
   const fill=a=>shade(wkS(a)?(T.sets[a]||0)/wkS(a):(T.sets[a]?1:0));
   const H=m=>fmt(m/60,1),M=n=>fmt(n,1),N=n=>fmt(Math.max(0,Math.ceil(n-.01)),0);
-  const time=gRow('Running',T.runMin,wk(G.runHr)*60,pace,H,'h',20)+gRow('Strength',T.strMin,wk(G.strHr)*60,pace,H,'h',15);
+  const time=gRow('Running',T.runMin,wk(G.runHr)*60,pace,H,'h',20)+gRow('Strength',T.strMin,wk(G.strHr)*60,pace,H,'h',15)
+   +(T.cardMin?`<div class="goal"><span><b>Other cardio</b></span><b>${H(T.cardMin)} h</b><small>Bike, walk, rowing and your own cardio exercises. Counts toward hours trained; no goal of its own.</small></div>`:'');
   const split=X=>X.tread?`Outdoor ${M(X.outd)} · Treadmill ${M(X.tread)} mi`:'';
   const run=gRow('Miles this week',T.mi.run||0,wk(G.runMi),pace,M,'mi',.5,split(T))+gRow('Miles this month',TM.mi.run||0,G.runMi,mp,M,'mi',1,split(TM));
   const sets=AREAS.filter(a=>a!=='Cardio'&&G.mo[a]).map(a=>gRow(a,T.sets[a]||0,wkS(a),pace,N,'sets',1,`Month: ${TM.sets[a]||0} / ${G.mo[a]}`)).join('');
   const recent=[...S.workouts].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
   const any=time||run||sets;
-  const days=[...Array(7)].map((_,i)=>{const d=addDays(ws,i),X=tally(d,d);return{d,m:X.runMin+X.strMin,pl:S.plans.some(p=>!p.done&&p.d===d)}}),dmax=Math.max(60,...days.map(x=>x.m)),wkMin=days.reduce((a,x)=>a+x.m,0);
+  const days=[...Array(7)].map((_,i)=>{const d=addDays(ws,i),X=tally(d,d);return{d,m:X.runMin+X.strMin+X.cardMin,pl:S.plans.some(p=>!p.done&&p.d===d)}}),dmax=Math.max(60,...days.map(x=>x.m)),wkMin=days.reduce((a,x)=>a+x.m,0);
   const dayCard=`<div class="card days"><div class="row" style="justify-content:space-between;align-items:baseline"><h2><span class="dim">This</span> week</h2><span class="note">${esc(fShort(ws))} – ${esc(fShort(we))}</span></div>
    <p class="big"><b>${fmt(wkMin/60,1)}</b> hours trained<span class="note"> · ${T.total} sets${T.mi.run?` · ${fmt(T.mi.run)} mi`:''}</span></p>
    <div class="dbars">${days.map(x=>`<div class="dcol ${x.d===t?'now':''}"><small>${x.m?Math.round(x.m)+'m':''}</small><div class="dtrack"><i style="height:${x.m?Math.max(8,x.m/dmax*100):0}%"></i></div><span class="dlab ${x.d===t?'today':''} ${x.pl?'pl':''}">${parseD(x.d).toLocaleDateString(undefined,{weekday:'narrow'})}<b>${parseD(x.d).getDate()}</b></span></div>`).join('')}</div>
    ${days.some(x=>x.pl)?'<p class="note" style="margin:8px 0 0">Outlined days have a planned workout.</p>':''}</div>`;
-  return `${dayCard}<div class="row" style="margin:0 0 14px"><button class="btn pri start" data-act="start" style="flex:2;margin:0">${S.draft?'Continue workout':'+ Start a workout'}</button><button class="btn start" data-act="newplan" style="flex:1;margin:0;font-size:16px">${S.pdraft?'Continue plan':'+ Plan one'}</button></div>
+  return `${dayCard}<div class="row" style="margin:0 0 14px"><button class="btn pri start" data-act="start" style="flex:2;margin:0">${S.draft?(S.draft.id?'Finish editing':'Continue workout'):'+ Start a workout'}</button><button class="btn start" data-act="newplan" style="flex:1;margin:0;font-size:16px">${S.pdraft?'Continue plan':'+ Plan one'}</button></div>
    ${(()=>{const up=openPlans().filter(p=>p.d>=weekStart(t));return up.length?`<h3>Planned</h3>${up.slice(0,4).map(planCard).join('')}`:''})()}
    <div class="wk-hero" style="margin-top:14px">
    <div class="card"><div class="maps"><figure>${bodySvg('front',fill)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',fill)}<figcaption>Back</figcaption></figure></div>
@@ -439,7 +442,7 @@ function vProg(){const E=allEx(),used=[...new Set(S.workouts.flatMap(w=>w.items.
   ${e.kind==='c'&&hrPts.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:4px">Heart rate recovery each time</h3><p class="note" style="margin:0">How far your heart rate drops from your finish to 2 minutes later, in beats per minute. Higher is better.</p><svg class="chart" id="hchart" data-unit="bpm" data-src="hdata" aria-label="Heart rate recovery chart"></svg>
    <div class="kpis" style="margin-bottom:0"><div><span>Best drop</span><b>${fmt(Math.max(...hrPts.map(p=>p.v)),0)}</b></div><div><span>Last drop</span><b>${fmt(hrPts.at(-1).v,0)}</b></div><div><span>Last max</span><b>${fmt(hrPts.at(-1).max,0)}</b></div></div></div>`:''}
   <h3 style="margin:16px 0 6px">Sets and hours per week, last 8 weeks</h3>
-  <div class="card">${wkRows.map(r=>`<div class="goal" style="grid-template-columns:62px minmax(0,1fr) auto;align-items:center;padding:6px 0"><small style="grid-column:auto">${fShort(r.s)}</small><div class="bar" style="grid-column:auto"><i style="width:${r.T.total/mx*100}%;background:var(--acc)"></i></div><b style="text-align:right;white-space:nowrap">${r.T.total} · ${fmt((r.T.runMin+r.T.strMin)/60,1)} h</b></div>`).join('')}</div>`
+  <div class="card">${wkRows.map(r=>`<div class="goal" style="grid-template-columns:62px minmax(0,1fr) auto;align-items:center;padding:6px 0"><small style="grid-column:auto">${fShort(r.s)}</small><div class="bar" style="grid-column:auto"><i style="width:${r.T.total/mx*100}%;background:var(--acc)"></i></div><b style="text-align:right;white-space:nowrap">${r.T.total} · ${fmt((r.T.runMin+r.T.strMin+r.T.cardMin)/60,1)} h</b></div>`).join('')}</div>`
   +`<script type="application/json" id="pdata">${JSON.stringify(pts).replace(/</g,'\\u003c')}<\/script><script type="application/json" id="hdata">${JSON.stringify(hrPts).replace(/</g,'\\u003c')}<\/script>`}
 function drawChart(){document.querySelectorAll('svg.chart[data-src]').forEach(drawOne)}
 function drawOne(svg){const dat=document.getElementById(svg.dataset.src);if(!dat)return;const pts=JSON.parse(dat.textContent),W=svg.clientWidth||320,H=220,l=40,r=12,t=14,b=26,unit=svg.dataset.unit;
@@ -633,7 +636,9 @@ function render(){if(V.v==='work'&&!S.draft)V.v='week';if(V.v==='plan'&&!S.pdraf
   if(V.v==='plan')$('#p-name')?.addEventListener('input',e=>{S.pdraft.name=e.target.value;save()});
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===V.v||((V.v==='work'||V.v==='plan')&&b.dataset.v==='week')));
   const lv=$('#live'),D=S.draft;
-  if(D&&!D.id&&V.v!=='work'){const sets=D.items.reduce((n,it)=>n+it.sets.filter(isDone).length,0);lv.hidden=false;document.body.classList.add('haslive');
+  if(D&&D.id&&V.v!=='work'){lv.hidden=false;document.body.classList.add('haslive');
+    lv.innerHTML=`<i class="dot p"></i><span><b>Changes not saved yet</b><small>Your ${esc(fShort(D.d))} workout · tap Save workout to keep them</small></span><em>Back to it ›</em>`}
+  else if(D&&!D.id&&V.v!=='work'){const sets=D.items.reduce((n,it)=>n+it.sets.filter(isDone).length,0);lv.hidden=false;document.body.classList.add('haslive');
     lv.innerHTML=`<i class="dot ${D.pausedAt?'p':''}"></i><span><b>${esc(D.pname||'Workout in progress')}</b><small>${D.pausedAt?'Paused':'Going'} · <span data-clock>${clock(elapsed(D))}</span> · ${sets} set${sets===1?'':'s'} done</small></span><em>Back to it ›</em>`}
   else{lv.hidden=true;document.body.classList.remove('haslive')}
   if(V.v==='prog')drawChart()}
